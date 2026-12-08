@@ -13,7 +13,8 @@ interface ThemeManifest {
   playerColors: string[];
   effects?: Partial<Record<EffectKind, string>>;
   sounds?: { walk?: WalkSound };
-  sprites: Record<string, SpriteSpec>;
+  // A list of specs gives variants; the board picks one per tile, so repeated tiles differ.
+  sprites: Record<string, SpriteSpec | SpriteSpec[]>;
 }
 
 interface Sprite {
@@ -30,7 +31,7 @@ export interface Theme {
   effectColors: Record<EffectKind, string>;
   walkSound: WalkSound | null;
   cssHref: string | null;
-  sprites: Map<string, Sprite>;
+  sprites: Map<string, Sprite[]>;
 }
 
 const DEFAULT_EFFECT_COLORS: Record<EffectKind, string> = {
@@ -53,15 +54,21 @@ export const loadTheme = async (id: string): Promise<Theme> => {
   if (!response.ok) throw new Error(`Theme "${id}" not found`);
   const manifest = (await response.json()) as ThemeManifest;
 
-  const sprites = new Map<string, Sprite>();
+  const loadSprite = async (spec: SpriteSpec): Promise<Sprite | null> => {
+    const { src, frames = 1, fps = 8 } = typeof spec === "string" ? { src: spec } : spec;
+    try {
+      return { image: await loadImage(base + src), frames, fps };
+    } catch (error) {
+      console.warn(error);
+      return null;
+    }
+  };
+  const sprites = new Map<string, Sprite[]>();
   await Promise.all(
     Object.entries(manifest.sprites).map(async ([key, spec]) => {
-      const { src, frames = 1, fps = 8 } = typeof spec === "string" ? { src: spec } : spec;
-      try {
-        sprites.set(key, { image: await loadImage(base + src), frames, fps });
-      } catch (error) {
-        console.warn(error);
-      }
+      const loaded = await Promise.all((Array.isArray(spec) ? spec : [spec]).map(loadSprite));
+      const variants = loaded.filter((sprite) => sprite !== null);
+      if (variants.length > 0) sprites.set(key, variants);
     }),
   );
 
@@ -93,7 +100,7 @@ export const applyThemeStyles = (theme: Theme) => {
   link.href = theme.cssHref;
 };
 
-export const spriteUrl = (theme: Theme, key: string) => theme.sprites.get(key)?.image.src ?? null;
+export const spriteUrl = (theme: Theme, key: string) => theme.sprites.get(key)?.[0]?.image.src ?? null;
 
 // Draws the first sprite in `keys` the theme has, so themes can be as detailed as they like
 // (e.g. "player.1.left" before "player.1"). Returns false when the theme has none of them.
@@ -106,10 +113,12 @@ export const drawSprite = (
   size: number,
   time: number,
   animate = true,
+  variant = 0,
 ): boolean => {
   for (const key of keys) {
-    const sprite = theme.sprites.get(key);
-    if (!sprite) continue;
+    const variants = theme.sprites.get(key);
+    if (!variants) continue;
+    const sprite = variants[variant % variants.length];
     const frameWidth = sprite.image.naturalWidth / sprite.frames;
     const frame = animate ? Math.floor(time * sprite.fps) % sprite.frames : 0;
     ctx.drawImage(

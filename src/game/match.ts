@@ -1,12 +1,12 @@
 import { botInput } from "./bot";
 import {
   COUNTDOWN_TICKS,
-  POINTS_BY_PLACE,
   ROUND_RESULTS_TICKS,
   ROUNDS_PER_MATCH,
+  WINNER_BONUS_POINTS,
 } from "./constants";
 import { createRound, roundPlacings, stepRound } from "./round";
-import type { PlayerInput, RoundState } from "./types";
+import type { Placing, PlayerInput, RoundState } from "./types";
 
 export interface MatchPlayer {
   id: number;
@@ -39,7 +39,16 @@ export interface MatchState {
 
 const roundSeed = (seed: number, roundNumber: number) => (seed + roundNumber * 0x9e3779b9) | 0;
 
-export const pointsForPlace = (place: number) => POINTS_BY_PLACE[place - 1] ?? 0;
+// One point for every player you outlast. A lone winner gets a bonus; when the last players
+// die together nobody won, so they share the place without it.
+export const roundPoints = (placings: Placing[]): Standing[] => {
+  const winners = placings.filter((p) => p.place === 1).length;
+  return placings.map(({ id, place }) => ({
+    id,
+    place,
+    points: placings.length - place + (place === 1 && winners === 1 ? WINNER_BONUS_POINTS : 0),
+  }));
+};
 
 export const createMatch = (players: MatchPlayer[], seed: number): MatchState => ({
   players,
@@ -62,11 +71,7 @@ export const rankByPoints = (scores: number[]): Standing[] =>
   }));
 
 const finishRound = (m: MatchState) => {
-  m.lastRound = roundPlacings(m.round).map(({ id, place }) => ({
-    id,
-    place,
-    points: pointsForPlace(place),
-  }));
+  m.lastRound = roundPoints(roundPlacings(m.round));
   for (const r of m.lastRound) m.scores[r.id] += r.points;
 
   if (m.roundNumber >= m.roundsTotal) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COUNTDOWN_TICKS, TICK_RATE } from "./constants";
-import { createMatch, rankByPoints, stepMatch, type MatchPlayer } from "./match";
+import { createMatch, rankByPoints, roundPoints, stepMatch, type MatchPlayer } from "./match";
 
 const bots = (count: number): MatchPlayer[] =>
   Array.from({ length: count }, (_, id) => ({ id, name: `Bot ${id}`, isBot: true }));
@@ -29,6 +29,20 @@ describe("match", () => {
     expect(m.roundNumber).toBe(3);
     expect(m.scores.reduce((a, b) => a + b, 0)).toBe(pointsHanded);
     expect(m.standings?.some((s) => s.place === 1)).toBe(true);
+  });
+});
+
+describe("roundPoints", () => {
+  const placings = (places: number[]) => places.map((place, id) => ({ id, place }));
+
+  it("gives a point per player outlasted, plus the winner bonus", () => {
+    expect(roundPoints(placings([1, 2, 3, 4, 5, 6, 7, 8])).map((r) => r.points)).toEqual([8, 6, 5, 4, 3, 2, 1, 0]);
+    expect(roundPoints(placings([2, 1, 4, 3])).map((r) => r.points)).toEqual([2, 4, 0, 1]);
+  });
+
+  it("shares a place's points on a tie, and gives no bonus when nobody won alone", () => {
+    expect(roundPoints(placings([1, 1, 3, 4])).map((r) => r.points)).toEqual([3, 3, 1, 0]);
+    expect(roundPoints(placings([1, 2, 2, 4])).map((r) => r.points)).toEqual([4, 2, 2, 0]);
   });
 });
 

@@ -1,6 +1,7 @@
 import { upcomingClosings } from "../game/closing";
 import { BOMB_FUSE_TICKS, CLOSING_INTERVAL_TICKS } from "../game/constants";
 import { inBounds, tileIndex } from "../game/grid";
+import { isPillar } from "../game/map";
 import { Tile, type RoundState } from "../game/types";
 import { createEffects } from "./effects";
 import type { MatchView } from "./localMatch";
@@ -18,6 +19,21 @@ const FALLBACK = {
 };
 
 const CLOSING_WARNING_TICKS = CLOSING_INTERVAL_TICKS * 4;
+
+// The outer ring and the walls the closing arena adds can look different from the fixed
+// pillars inside the board.
+const wallKeys = (s: RoundState, x: number, y: number) => {
+  const border = x === 0 || y === 0 || x === s.width - 1 || y === s.height - 1;
+  if (border) return ["wall.border", "wall"];
+  return isPillar(x, y) ? ["wall"] : ["wall.closed", "wall.border", "wall"];
+};
+
+// A stable, well-mixed number per tile, for picking sprite variants.
+const tileHash = (x: number, y: number) => {
+  let h = Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1);
+  h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
+  return (h ^ (h >>> 12)) >>> 0;
+};
 
 const flameKeys = (s: RoundState, x: number, y: number) => {
   const on = (dx: number, dy: number) =>
@@ -58,8 +74,8 @@ export const createRenderer = (canvas: HTMLCanvasElement, theme: Theme) => {
     font = getComputedStyle(document.documentElement).getPropertyValue("--bb-font") || font;
   };
 
-  const sprite = (keys: string[], x: number, y: number, size: number, time: number, animate = true) =>
-    drawSprite(ctx, theme, keys, x, y, size, time, animate);
+  const sprite = (keys: string[], x: number, y: number, size: number, time: number, animate = true, variant = 0) =>
+    drawSprite(ctx, theme, keys, x, y, size, time, animate, variant);
 
   const fill = (color: string, x: number, y: number, inset = 0) => {
     ctx.fillStyle = color;
@@ -81,7 +97,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, theme: Theme) => {
         const py = y * T;
         const tile = s.tiles[cell];
         if (tile === Tile.Wall) {
-          if (!sprite(["wall"], px, py, T, time)) fill(FALLBACK.wall, px, py);
+          if (!sprite(wallKeys(s, x, y), px, py, T, time, true, tileHash(x, y))) fill(FALLBACK.wall, px, py);
           continue;
         }
         if (!sprite(["floor"], px, py, T, time)) fill(FALLBACK.floor, px, py);

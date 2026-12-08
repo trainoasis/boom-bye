@@ -13,10 +13,10 @@ export const themeWriter = (id) => {
       join(dir, name),
       `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox}">${body}</svg>\n`,
     );
-  const manifest = ({ name, playerColors, effects, sounds, flames = ["flame"], extra = {} }) => {
+  const manifest = ({ name, playerColors, effects, sounds, wall = "wall.svg", flames = ["flame"], extra = {} }) => {
     const sprites = {
       floor: "floor.svg",
-      wall: "wall.svg",
+      wall,
       block: "block.svg",
       bomb: "bomb.svg",
       ...Object.fromEntries(flames.map((key) => [key, `${key.replace(".", "-")}.svg`])),

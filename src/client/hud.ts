@@ -32,7 +32,15 @@ export const createHud = (root: HTMLElement, theme: Theme) => {
     if (key === shown) return;
     shown = key;
 
-    const rows = m.players.map((player) => {
+    // Living players first by score, then the dead, most recently fallen first.
+    const order = [...m.players].sort((a, b) => {
+      const pa = r.players[a.id];
+      const pb = r.players[b.id];
+      if (pa.alive !== pb.alive) return pa.alive ? -1 : 1;
+      const deathOrder = (pb.deathTick ?? 0) - (pa.deathTick ?? 0);
+      return deathOrder || m.scores[b.id] - m.scores[a.id] || a.id - b.id;
+    });
+    const rows = order.map((player) => {
       const alive = r.players[player.id].alive;
       const row = h(
         "li",
@@ -42,9 +50,16 @@ export const createHud = (root: HTMLElement, theme: Theme) => {
         h("span", "hud-points", String(m.scores[player.id])),
       );
       row.style.setProperty("--player-color", theme.playerColors[player.id] ?? "#fff");
+      row.dataset.id = String(player.id);
       return row;
     });
 
+    const oldTops = new Map(
+      [...root.querySelectorAll<HTMLElement>(".hud-player")].map((row) => [
+        row.dataset.id,
+        row.getBoundingClientRect().top,
+      ]),
+    );
     root.replaceChildren(
       h("div", "hud-round", `Round ${m.roundNumber} / ${m.roundsTotal}`),
       secondsLeft > 0
@@ -63,5 +78,17 @@ export const createHud = (root: HTMLElement, theme: Theme) => {
         }),
       ),
     );
+
+    // Slide rows from their old place to the new one, so a reorder is easy to follow.
+    for (const row of rows) {
+      const before = oldTops.get(row.dataset.id);
+      const shift = before === undefined ? 0 : before - row.getBoundingClientRect().top;
+      if (shift !== 0) {
+        row.animate([{ transform: `translateY(${shift}px)` }, { transform: "none" }], {
+          duration: 350,
+          easing: "ease-out",
+        });
+      }
+    }
   };
 };

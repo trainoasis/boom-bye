@@ -23,7 +23,7 @@ export const spawnPoints = (width: number, height: number): Point[] => {
   ];
 };
 
-const isPillar = (x: number, y: number) => x % 2 === 0 && y % 2 === 0;
+export const isPillar = (x: number, y: number) => x % 2 === 0 && y % 2 === 0;
 
 const pickItem = (rng: RngState): ItemKind => {
   const r = nextRandom(rng);

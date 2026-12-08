@@ -22,7 +22,12 @@
   },
   "sprites": {
     "floor": "floor.svg",
-    "wall": "wall.svg",
+    "wall": [
+      "wall-1.svg",
+      "wall-2.svg",
+      "wall-3.svg",
+      "wall-4.svg"
+    ],
     "block": "block.svg",
     "bomb": "bomb.svg",
     "flame": "flame.svg",
@@ -30,6 +35,7 @@
     "item.fire": "item-fire.svg",
     "item.speed": "item-speed.svg",
     "splat": "splat.svg",
+    "wall.border": "fence.svg",
     "player.1": "player-1.svg",
     "player.1.dead": "player-1-dead.svg",
     "player.2": "player-2.svg",

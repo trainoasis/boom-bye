@@ -4,6 +4,8 @@ export const ARENA_CLOSES_AFTER_SECONDS = 90;
 export const ROUND_RESULTS_SECONDS = 7;
 // The countdown before every round (3 shows 3-2-1, then GO).
 export const COUNTDOWN_SECONDS = 3;
+// Extra points for winning a round, on top of one point per player you outlast.
+export const WINNER_BONUS_POINTS = 1;
 
 export const TICK_RATE = 30;
 
@@ -22,7 +24,6 @@ export const ROUND_RESULTS_TICKS = seconds(ROUND_RESULTS_SECONDS);
 export const GO_BANNER_TICKS = seconds(0.8);
 
 export const ROUNDS_PER_MATCH = 3;
-export const POINTS_BY_PLACE = [3, 2, 1];
 export const MAX_PLAYERS = 8;
 
 export const START_BOMBS = 1;

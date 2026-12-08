@@ -12,12 +12,68 @@ svg("floor.svg",
   `<path d="M9 21l2-5 2 5M45 41l2-5 2 5M25 55l2-5 2 5M53 23l1.5-4 1.5 4" stroke="#4a7f2e" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>` +
   daisy(50, 12) + daisy(14, 44) + `<circle cx="36" cy="27" r="1.6" fill="#3f6fd1"/><circle cx="31" cy="48" r="1.4" fill="${RED}"/>`);
 
-const diamonds = [8, 20, 32, 44, 56].map((x) => `<path d="M${x} 30.5l5.5 5.5-5.5 5.5-5.5-5.5z" fill="${RED}"/><circle cx="${x}" cy="36" r="1.3" fill="${CREAM}"/>`).join("");
-svg("wall.svg",
-  `<rect width="64" height="64" fill="#6b4226"/><rect x="2" y="2" width="60" height="60" rx="4" fill="#f2e8d5"/>` +
-  `<rect x="2" y="2" width="60" height="10" rx="4" fill="#8b5a33"/><rect x="2" y="9" width="60" height="3" fill="#6b4226"/>` +
-  `<path d="M2 28.5h60M2 43.5h60" stroke="${RED}" stroke-width="1.2" stroke-dasharray="2 2"/>` + diamonds +
-  `<rect x="2" y="54" width="60" height="8" rx="3" fill="#ddcfb5"/>`);
+// Walls: village buildings inside the board, a woven fence around it.
+const GRASS = `<rect width="64" height="64" fill="#5e9a3a"/>`;
+const ground = `<ellipse cx="32" cy="58" rx="27" ry="4.5" fill="rgba(0,0,0,0.28)"/>`;
+// Shingle lines across a roof that peaks at (32, top) and is halfWidth wide at its base.
+const shingles = (top, base, halfWidth = 28) => [1, 2, 3].map((i) => {
+  const y = top + ((base - top) * i) / 4;
+  const half = (halfWidth * i) / 4 - 2;
+  return `<path d="M${32 - half} ${y}h${half * 2}" stroke="rgba(0,0,0,0.25)" stroke-width="1.2"/>`;
+}).join("");
+
+// Log cabin with blue shutters and a chimney.
+const logCabin =
+  GRASS + ground +
+  `<rect x="43" y="9" width="7" height="14" fill="#8d8d8d" stroke="#5f5f5f"/>` +
+  `<rect x="10" y="30" width="44" height="27" fill="#8b5a2b"/>` +
+  [33, 38, 43, 48, 53].map((y) => `<path d="M10 ${y}h44" stroke="#5e3a19" stroke-width="1.4"/><circle cx="10" cy="${y - 2.5}" r="2.6" fill="#b07a45" stroke="#5e3a19"/><circle cx="54" cy="${y - 2.5}" r="2.6" fill="#b07a45" stroke="#5e3a19"/>`).join("") +
+  `<path d="M3 32L32 9L61 32Z" fill="#5d4037" stroke="#3e2723" stroke-width="1.5" stroke-linejoin="round"/>` + shingles(9, 32, 29) +
+  `<path d="M15 31L32 18L49 31Z" fill="#a1673a" stroke="#3e2723"/><path d="M32 22l3 3-3 3-3-3z" fill="${RED}"/>` +
+  `<rect x="19" y="37" width="7" height="13" fill="#1e5bb8" stroke="#0f2f63"/><rect x="38" y="37" width="7" height="13" fill="#1e5bb8" stroke="#0f2f63"/>` +
+  `<rect x="26" y="37" width="12" height="13" fill="#ffe08a" stroke="#f2e8d5" stroke-width="2"/><path d="M32 37v13M26 43.5h12" stroke="#f2e8d5" stroke-width="1.6"/>`;
+
+// Whitewashed cottage with a thatched roof and geraniums in the window box.
+const cottage =
+  GRASS + ground +
+  `<rect x="11" y="31" width="42" height="26" fill="#f3ead7" stroke="#cbbf9f"/><rect x="11" y="52" width="42" height="5" fill="#c9b58f"/>` +
+  `<rect x="36" y="38" width="11" height="19" rx="1" fill="#7a4a1a" stroke="#4e2d0e"/><circle cx="44" cy="48" r="1" fill="#f2b631"/>` +
+  `<rect x="16" y="37" width="13" height="10" fill="#8fc3ff" stroke="#6b4226" stroke-width="2"/><path d="M22.5 37v10" stroke="#6b4226" stroke-width="1.5"/>` +
+  `<rect x="15" y="47" width="15" height="3.5" fill="#6b4226"/>` +
+  [17, 20.5, 24, 27.5].map((x, i) => `<circle cx="${x}" cy="46" r="1.9" fill="${i % 2 ? "#e53935" : "#d81b60"}"/>`).join("") +
+  `<path d="M5 34Q8 20 19 12L45 12Q56 20 59 34Z" fill="#d9b25a" stroke="#a8822f" stroke-width="1.5"/>` +
+  [14, 20, 26, 32, 38, 44, 50].map((x) => `<path d="M${x} 15q-1 9-2 18" stroke="#b8902f" stroke-width="1.2" fill="none"/>`).join("") +
+  `<path d="M6 33.5h52" stroke="#a8822f" stroke-width="2"/>`;
+
+// Kozolec: a wooden hayrack with hay hung between the rungs, under a small roof.
+const hayrack =
+  GRASS + ground +
+  [12, 30, 48].map((x) => `<rect x="${x}" y="17" width="4.5" height="41" fill="#6b4226" stroke="#3e2723"/>`).join("") +
+  [23, 30, 37, 44, 51].map((y) => `<path d="M10 ${y}h44" stroke="#8b5a33" stroke-width="2"/>`).join("") +
+  [[16.5, 24, 13.5], [34.5, 24, 13.5], [16.5, 31, 13.5], [34.5, 38, 13.5], [16.5, 45, 13.5], [34.5, 45, 13.5]]
+    .map(([x, y, w]) => `<rect x="${x}" y="${y}" width="${w}" height="5" rx="2" fill="#e2b84a"/><path d="M${x + 2} ${y + 5}l-1 3M${x + 7} ${y + 5}l1 3M${x + 11} ${y + 5}l-1 2" stroke="#d9a63a" stroke-width="1.2"/>`).join("") +
+  `<path d="M5 20L32 7L59 20Z" fill="#5d4037" stroke="#3e2723" stroke-width="1.5" stroke-linejoin="round"/>` + shingles(7, 20, 27);
+
+// Čebelnjak: a beehouse with painted hive fronts and a couple of bees.
+const hiveColors = ["#e53935", "#1e5bb8", "#f2b631", "#2e8b3e", "#7b3fa0", "#e8711a", "#12857f", "#d81b60"];
+const beehouse =
+  GRASS + ground +
+  `<rect x="9" y="28" width="46" height="29" fill="#a1673a" stroke="#5e3a19"/>` +
+  hiveColors.map((c, i) => {
+    const x = 12 + (i % 4) * 10.5, y = 31 + Math.floor(i / 4) * 12.5;
+    return `<rect x="${x}" y="${y}" width="9" height="10" rx="1" fill="${c}" stroke="#3e2723" stroke-width="0.8"/><circle cx="${x + 4.5}" cy="${y + 4}" r="1.5" fill="#fbf3e2"/><rect x="${x + 2.5}" y="${y + 7.5}" width="4" height="1.2" fill="#1a1a1a"/>`;
+  }).join("") +
+  `<path d="M4 30L32 12L60 30Z" fill="#b23a2a" stroke="#6e1f17" stroke-width="1.5" stroke-linejoin="round"/>` + shingles(12, 30, 28) +
+  [[52, 20], [58, 26]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="2.2" ry="1.6" fill="#f2b631"/><path d="M${x - 0.5} ${y - 1.5}v3" stroke="#1a1a1a" stroke-width="0.9"/><ellipse cx="${x}" cy="${y - 2}" rx="1.5" ry="1" fill="#fff" opacity="0.8"/>`).join("");
+
+["wall-1.svg", "wall-2.svg", "wall-3.svg", "wall-4.svg"].forEach((name, i) => svg(name, [logCabin, cottage, hayrack, beehouse][i]));
+
+// Woven wattle fence around the village.
+svg("fence.svg",
+  GRASS +
+  `<path d="M0 58h64" stroke="#4a7f2e" stroke-width="5"/>` +
+  [8, 32, 56].map((x) => `<rect x="${x - 2.5}" y="12" width="5" height="47" rx="2.5" fill="#6b4226" stroke="#3e2723"/>`).join("") +
+  [22, 31, 40, 49].map((y, i) => `<path d="M0 ${y}${i % 2 ? "Q8 " + (y + 3) + " 16 " + y + "T32 " + y + "T48 " + y + "T64 " + y : "Q8 " + (y - 3) + " 16 " + y + "T32 " + y + "T48 " + y + "T64 " + y}" stroke="#a87a4a" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M0 ${y - 1.5}${i % 2 ? "Q8 " + (y + 1.5) + " 16 " + (y - 1.5) + "T32 " + (y - 1.5) + "T48 " + (y - 1.5) + "T64 " + (y - 1.5) : "Q8 " + (y - 4.5) + " 16 " + (y - 1.5) + "T32 " + (y - 1.5) + "T48 " + (y - 1.5) + "T64 " + (y - 1.5)}" stroke="#c49a6c" stroke-width="1.2" fill="none"/>`).join(""));
 
 svg("block.svg",
   `<rect width="64" height="64" fill="#5e9a3a"/>` +
@@ -121,6 +177,8 @@ svg("ornament.svg",
 
 manifest({
   name: "Slavic village",
+  wall: ["wall-1.svg", "wall-2.svg", "wall-3.svg", "wall-4.svg"],
+  extra: { "wall.border": "fence.svg" },
   playerColors: colors.map(([c]) => c),
   effects: { blood: "#b3121b", tear: "#6ec6ff", dust: "#d8c7a3" },
   sounds: { walk: "grass" },

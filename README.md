@@ -30,14 +30,18 @@ side panel).
   and a wall that lands on you kills you. Change the 1:30 with `ARENA_CLOSES_AFTER_SECONDS`
   in `src/game/constants.ts`.
 - Last one standing wins the round. Players who die at the same moment share a place.
-- A match is 3 rounds. Each round gives 3 / 2 / 1 points for 1st / 2nd / 3rd. The podium at
-  the end ranks players by total points.
+- A match is 3 rounds. Each round you get 1 point for every player you outlast, so only last
+  place gets 0, and the round winner gets 1 bonus point (`WINNER_BONUS_POINTS`). With 8
+  players that is 8 / 6 / 5 / 4 / 3 / 2 / 1 / 0. Players who die at the same moment share the
+  place and its points, with no bonus if they were the last ones. The podium at the end ranks
+  players by total points.
 
 ## Themes
 
 Pick a theme in the menu before you play:
 
-- **Slavic village:** hay bales, painted-egg bombs, players in folk dress.
+- **Slavic village:** log cabins, thatched cottages, hayracks and beehouses behind a woven
+  fence, hay bales to blow up, painted-egg bombs, players in folk dress.
 - **Space:** asteroids, spiky mines, laser beams, aliens in flying saucers who bleed green.
 - **Library:** book stacks, ink-bottle bombs, bookworms in glasses carrying books.
 
@@ -82,7 +86,9 @@ picks one, otherwise the game uses the last one you picked.
 
 A sprite is either a file name, or `{ "src": "walk.png", "frames": 4, "fps": 8 }` for an
 animation laid out as frames side by side in one image. Player animations only play while
-the player is moving.
+the player is moving. A list of sprites (`"wall": ["house-1.svg", "house-2.svg"]`) gives
+variants, and each tile picks one by its position, so a board of houses isn't all the same
+house.
 
 The game uses the most detailed sprite the theme has and falls back step by step:
 
@@ -91,6 +97,8 @@ The game uses the most detailed sprite the theme has and falls back step by step
 | Player 1         | `player.1.up` (or `.down`, `.left`, `.right`), `player.1`, `player` |
 | Dead player 1    | `player.1.dead`, `player.dead`, then the normal player sprite       |
 | Fire             | `flame.h`, `flame.v` or `flame.center`, then `flame`                |
+| Outer wall       | `wall.border`, `wall`                                               |
+| Closing wall     | `wall.closed`, `wall.border`, `wall`                                |
 | Closing warning  | `closing`                                                           |
 
 If a theme has no sprite for something, the game draws a plain coloured shape, so a half
