@@ -1,5 +1,7 @@
 // A theme is a folder under public/themes/<id>/ with a theme.json. See README "Themes".
 
+import type { WalkSound } from "./sound";
+
 type SpriteSpec = string | { src: string; frames?: number; fps?: number };
 
 export type EffectKind = "blood" | "tear" | "dust";
@@ -10,6 +12,7 @@ interface ThemeManifest {
   css?: string;
   playerColors: string[];
   effects?: Partial<Record<EffectKind, string>>;
+  sounds?: { walk?: WalkSound };
   sprites: Record<string, SpriteSpec>;
 }
 
@@ -25,6 +28,7 @@ export interface Theme {
   tileSize: number;
   playerColors: string[];
   effectColors: Record<EffectKind, string>;
+  walkSound: WalkSound | null;
   cssHref: string | null;
   sprites: Map<string, Sprite>;
 }
@@ -67,6 +71,7 @@ export const loadTheme = async (id: string): Promise<Theme> => {
     tileSize: manifest.tileSize,
     playerColors: manifest.playerColors,
     effectColors: { ...DEFAULT_EFFECT_COLORS, ...manifest.effects },
+    walkSound: manifest.sounds?.walk ?? null,
     cssHref: manifest.css ? base + manifest.css : null,
     sprites,
   };

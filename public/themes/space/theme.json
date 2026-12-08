@@ -17,6 +17,9 @@
     "tear": "#9fe8ff",
     "dust": "#8fa0c8"
   },
+  "sounds": {
+    "walk": "hover"
+  },
   "sprites": {
     "floor": "floor.svg",
     "wall": "wall.svg",

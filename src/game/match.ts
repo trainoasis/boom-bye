@@ -1,7 +1,6 @@
 import { botInput } from "./bot";
 import {
-  MATCH_START_COUNTDOWN_TICKS,
-  NEXT_ROUND_COUNTDOWN_TICKS,
+  COUNTDOWN_TICKS,
   POINTS_BY_PLACE,
   ROUND_RESULTS_TICKS,
   ROUNDS_PER_MATCH,
@@ -48,7 +47,7 @@ export const createMatch = (players: MatchPlayer[], seed: number): MatchState =>
   roundNumber: 1,
   roundsTotal: ROUNDS_PER_MATCH,
   phase: "countdown",
-  phaseTicksLeft: MATCH_START_COUNTDOWN_TICKS,
+  phaseTicksLeft: COUNTDOWN_TICKS,
   round: createRound(players.length, roundSeed(seed, 1)),
   scores: players.map(() => 0),
   lastRound: null,
@@ -83,7 +82,7 @@ const startNextRound = (m: MatchState) => {
   m.roundNumber++;
   m.round = createRound(m.players.length, roundSeed(m.seed, m.roundNumber));
   m.phase = "countdown";
-  m.phaseTicksLeft = NEXT_ROUND_COUNTDOWN_TICKS;
+  m.phaseTicksLeft = COUNTDOWN_TICKS;
 };
 
 // Bots are driven here, so whoever runs the match (browser or server) also runs the bots.

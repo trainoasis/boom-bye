@@ -2,6 +2,8 @@
 export const ARENA_CLOSES_AFTER_SECONDS = 90;
 // How long the results stay on screen between rounds.
 export const ROUND_RESULTS_SECONDS = 7;
+// The countdown before every round (3 shows 3-2-1, then GO).
+export const COUNTDOWN_SECONDS = 3;
 
 export const TICK_RATE = 30;
 
@@ -15,8 +17,7 @@ export const CLOSING_START_TICKS = seconds(ARENA_CLOSES_AFTER_SECONDS);
 export const CLOSING_INTERVAL_TICKS = seconds(0.2);
 export const CLOSING_BANNER_TICKS = seconds(1.5);
 
-export const MATCH_START_COUNTDOWN_TICKS = seconds(5);
-export const NEXT_ROUND_COUNTDOWN_TICKS = seconds(3);
+export const COUNTDOWN_TICKS = seconds(COUNTDOWN_SECONDS);
 export const ROUND_RESULTS_TICKS = seconds(ROUND_RESULTS_SECONDS);
 export const GO_BANNER_TICKS = seconds(0.8);
 

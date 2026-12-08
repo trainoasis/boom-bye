@@ -1,8 +1,6 @@
 import { h } from "./dom";
 import { spriteUrl, type Theme } from "./theme";
 
-const PREVIEW_SPRITES = ["player.1", "bomb", "block"];
-
 export const renderThemePicker = (
   root: HTMLElement,
   themes: Theme[],
@@ -18,13 +16,14 @@ export const renderThemePicker = (
       input.checked = theme.id === selectedId;
       input.addEventListener("change", () => onSelect(theme));
 
-      const previews = PREVIEW_SPRITES.map((key) => {
-        const img = h("img");
-        img.alt = "";
-        img.src = spriteUrl(theme, key) ?? "";
-        return img;
-      });
-      return h("label", "theme-option", input, h("span", "theme-preview", ...previews), h("span", "theme-name", theme.name));
+      // The player sprite cropped to its head, on the theme's floor.
+      const face = h("img");
+      face.alt = "";
+      face.src = spriteUrl(theme, "player.1") ?? "";
+      const frame = h("span", "theme-face", face);
+      const floor = spriteUrl(theme, "floor");
+      if (floor) frame.style.backgroundImage = `url("${floor}")`;
+      return h("label", "theme-option", input, frame, h("span", "theme-name", theme.name));
     }),
   );
 };

@@ -63,6 +63,7 @@ picks one, otherwise the game uses the last one you picked.
   "css": "theme.css",                 // optional, swapped in when the theme is picked
   "playerColors": ["#ff4d6d", "..."], // 8 colours, used in the side panel and results
   "effects": { "blood": "#5ed64a", "tear": "#9fe8ff", "dust": "#8fa0c8" }, // optional
+  "sounds": { "walk": "hover" },      // optional: "grass", "carpet" or "hover"
   "sprites": {
     "floor": "floor.svg",
     "wall": "wall.svg",
@@ -119,10 +120,11 @@ don't contact Google Fonts.
 
 ### Later ideas
 
-- **More sound.** Bomb sounds are in (`src/client/sound.ts`, made with Web Audio, no files).
-  Still to do: a fuse hiss that speeds up, a death wail with a splat and a sob, footstep
-  squeaks that match the waddle, power-up pickups, countdown beeps and "GO", an alarm when
-  the arena starts closing, a podium fanfare. Later, let each theme swap in its own sound
+- **More sound.** Bombs, deaths and your own walking have sounds (`src/client/sound.ts`,
+  made with Web Audio, no files). Walking depends on the theme: grass steps, carpet steps,
+  or a saucer hum. Still to do: a fuse hiss that speeds up, power-up
+  pickups, countdown beeps and "GO", an alarm when the arena starts closing, a podium
+  fanfare. Later, let each theme swap in its own sound
   files through `theme.json`, the same way it does art.
 - **Special actions.** A second action key for a power-up you can pick up, for example:
   - Kick: walk into a bomb to send it sliding until it hits something.

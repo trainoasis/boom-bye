@@ -27,7 +27,7 @@ export const runGameScreen = (
   sound: Sound,
 ) => {
   const keyboard = createKeyboard();
-  const playSounds = createMatchSounds(sound);
+  const playSounds = createMatchSounds(sound, theme.walkSound);
   const renderer = createRenderer(elements.canvas, theme);
   const hud = createHud(elements.hud, theme);
   const overlay = createOverlay(elements.overlay, theme, actions);
@@ -40,7 +40,7 @@ export const runGameScreen = (
     renderer.draw(view, now / 1000);
     hud(view);
     overlay(view);
-    playSounds(view.match);
+    playSounds(view.match, view.localId);
     frameId = requestAnimationFrame(frame);
   };
   frameId = requestAnimationFrame(frame);
@@ -48,5 +48,6 @@ export const runGameScreen = (
   return () => {
     cancelAnimationFrame(frameId);
     keyboard.dispose();
+    sound.hover(false, 0);
   };
 };

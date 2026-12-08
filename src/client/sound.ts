@@ -11,6 +11,11 @@ export interface Sound {
   bombPlaced: (pan: number) => void;
   // count is how many bombs went off together in a chain.
   explosion: (pan: number, count: number) => void;
+  // voice picks the pitch, so each player sounds a little different.
+  death: (pan: number, voice: number) => void;
+  // foot alternates 0 and 1 for a left-right step.
+  step: (pan: number, foot: number, kind: StepSound) => void;
+  hover: (on: boolean, pan: number) => void;
 }
 
 const makeNoise = (ctx: BaseAudioContext) => {
@@ -87,12 +92,148 @@ export const playExplosion = (
   crackle.stop(at + 0.3);
 };
 
+// A splat and thump, a falling cartoon "waaah", then two little sobs.
+export const playDeath = (ctx: BaseAudioContext, out: AudioNode, noise: AudioBuffer, at: number, voice: number) => {
+  const pitch = 0.85 + ((voice * 3) % 8) * 0.05;
+
+  const splat = ctx.createBufferSource();
+  splat.buffer = noise;
+  const wet = ctx.createBiquadFilter();
+  wet.type = "lowpass";
+  wet.frequency.setValueAtTime(900, at);
+  wet.frequency.exponentialRampToValueAtTime(200, at + 0.25);
+  splat.connect(wet).connect(envelope(ctx, at, 0.5, 0.25)).connect(out);
+  splat.start(at, 1);
+  splat.stop(at + 0.3);
+
+  const thump = ctx.createOscillator();
+  thump.frequency.setValueAtTime(150, at);
+  thump.frequency.exponentialRampToValueAtTime(50, at + 0.15);
+  thump.connect(envelope(ctx, at, 0.35, 0.2)).connect(out);
+  thump.start(at);
+  thump.stop(at + 0.25);
+
+  // Two band filters shape the buzz into an "aah" sound.
+  const wailAt = at + 0.08;
+  const wail = ctx.createOscillator();
+  wail.type = "sawtooth";
+  wail.frequency.setValueAtTime(620 * pitch, wailAt);
+  wail.frequency.linearRampToValueAtTime(520 * pitch, wailAt + 0.25);
+  wail.frequency.exponentialRampToValueAtTime(230 * pitch, wailAt + 0.95);
+  const wobble = ctx.createOscillator();
+  wobble.frequency.value = 6.5;
+  const wobbleDepth = ctx.createGain();
+  wobbleDepth.gain.value = 18 * pitch;
+  wobble.connect(wobbleDepth).connect(wail.frequency);
+  const wailGain = ctx.createGain();
+  wailGain.gain.setValueAtTime(0.0001, wailAt);
+  wailGain.gain.linearRampToValueAtTime(0.8, wailAt + 0.06);
+  wailGain.gain.setValueAtTime(0.8, wailAt + 0.6);
+  wailGain.gain.exponentialRampToValueAtTime(0.001, wailAt + 1);
+  for (const [frequency, q] of [[900, 4], [1300, 5]]) {
+    const vowel = ctx.createBiquadFilter();
+    vowel.type = "bandpass";
+    vowel.frequency.value = frequency * pitch;
+    vowel.Q.value = q;
+    wail.connect(vowel).connect(wailGain);
+  }
+  wailGain.connect(out);
+  wail.start(wailAt);
+  wobble.start(wailAt);
+  wail.stop(wailAt + 1.05);
+  wobble.stop(wailAt + 1.05);
+
+  for (let i = 0; i < 2; i++) {
+    const sobAt = at + 1.15 + i * 0.2;
+    const sob = ctx.createOscillator();
+    sob.type = "triangle";
+    sob.frequency.setValueAtTime(420 * pitch, sobAt);
+    sob.frequency.exponentialRampToValueAtTime(300 * pitch, sobAt + 0.12);
+    const sobGain = ctx.createGain();
+    sobGain.gain.setValueAtTime(0.0001, sobAt);
+    sobGain.gain.linearRampToValueAtTime(0.25, sobAt + 0.02);
+    sobGain.gain.exponentialRampToValueAtTime(0.001, sobAt + 0.14);
+    sob.connect(sobGain).connect(out);
+    sob.start(sobAt);
+    sob.stop(sobAt + 0.16);
+  }
+};
+
+// Walking sounds. Each theme picks one in its theme.json ("sounds": { "walk": ... }).
+export type StepSound = "grass" | "carpet";
+export type WalkSound = StepSound | "hover";
+
+const HUM_LEVEL = 0.025;
+
+// A soft swish through grass, a little brighter on one foot than the other.
+export const playGrassStep = (ctx: BaseAudioContext, out: AudioNode, noise: AudioBuffer, at: number, foot: number) => {
+  const step = ctx.createBufferSource();
+  step.buffer = noise;
+  const band = ctx.createBiquadFilter();
+  band.type = "bandpass";
+  band.frequency.value = (foot ? 2600 : 3200) * (0.9 + Math.random() * 0.2);
+  band.Q.value = 0.8;
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, at);
+  gain.gain.linearRampToValueAtTime(0.35, at + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001, at + 0.14);
+  step.connect(band).connect(gain).connect(out);
+  step.start(at, Math.random());
+  step.stop(at + 0.16);
+};
+
+// A muffled pat on carpet.
+export const playCarpetStep = (ctx: BaseAudioContext, out: AudioNode, noise: AudioBuffer, at: number, foot: number) => {
+  const step = ctx.createBufferSource();
+  step.buffer = noise;
+  const low = ctx.createBiquadFilter();
+  low.type = "lowpass";
+  low.frequency.value = foot ? 380 : 460;
+  step.connect(low).connect(envelope(ctx, at, 2.2, 0.12)).connect(out);
+  step.start(at, Math.random());
+  step.stop(at + 0.14);
+};
+
+// A calm saucer hum: two low tones with a slow wobble. It runs all the time at zero volume
+// and fades in while the player moves.
+export const buildHum = (ctx: BaseAudioContext, out: AudioNode) => {
+  const gain = ctx.createGain();
+  gain.gain.value = 0;
+  gain.connect(out);
+  const low = ctx.createBiquadFilter();
+  low.type = "lowpass";
+  low.frequency.value = 700;
+  low.connect(gain);
+  const wobble = ctx.createOscillator();
+  wobble.frequency.value = 3;
+  const depth = ctx.createGain();
+  depth.gain.value = 4;
+  wobble.connect(depth);
+  for (const [frequency, type] of [[110, "triangle"], [165.5, "sine"]] as const) {
+    const tone = ctx.createOscillator();
+    tone.type = type;
+    tone.frequency.value = frequency;
+    depth.connect(tone.frequency);
+    tone.connect(low);
+    tone.start();
+  }
+  wobble.start();
+  return gain;
+};
+
 // Browsers only allow sound after a click or key press, so `unlock` must be called from one.
 export const createSound = (): Sound => {
   let ctx: AudioContext | null = null;
   let master: GainNode | null = null;
   let noise: AudioBuffer | null = null;
+  let hum: { gain: GainNode; panner: StereoPannerNode } | null = null;
   let muted = localStorage.getItem(MUTE_KEY) === "1";
+
+  // Without this the hover hum would keep going in a hidden tab, where the game is paused.
+  document.addEventListener("visibilitychange", () => {
+    if (!ctx) return;
+    void (document.hidden ? ctx.suspend() : ctx.resume());
+  });
 
   const panned = (pan: number) => {
     if (!ctx || !master || !noise || muted) return null;
@@ -128,6 +269,26 @@ export const createSound = (): Sound => {
     explosion: (pan, count) => {
       const p = panned(pan);
       if (p) playExplosion(p.ctx, p.out, p.noise, p.ctx.currentTime, count);
+    },
+    death: (pan, voice) => {
+      const p = panned(pan);
+      if (p) playDeath(p.ctx, p.out, p.noise, p.ctx.currentTime, voice);
+    },
+    step: (pan, foot, kind) => {
+      const p = panned(pan);
+      if (!p) return;
+      const play = kind === "grass" ? playGrassStep : playCarpetStep;
+      play(p.ctx, p.out, p.noise, p.ctx.currentTime, foot);
+    },
+    hover: (on, pan) => {
+      if (!ctx || !master) return;
+      if (!hum) {
+        const panner = ctx.createStereoPanner();
+        panner.connect(master);
+        hum = { gain: buildHum(ctx, panner), panner };
+      }
+      hum.panner.pan.setTargetAtTime(pan, ctx.currentTime, 0.05);
+      hum.gain.gain.setTargetAtTime(on ? HUM_LEVEL : 0, ctx.currentTime, on ? 0.08 : 0.15);
     },
   };
 };

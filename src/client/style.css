@@ -159,14 +159,21 @@ body {
   pointer-events: none;
 }
 
-.theme-preview {
-  display: flex;
-  gap: 2px;
+/* Shows the head part of a 64-unit player sprite: units 14-50 across and 5-41 down. */
+.theme-face {
+  width: 72px;
+  height: 72px;
+  overflow: hidden;
+  border-radius: 50%;
+  background-size: 36px 36px;
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.15);
 }
 
-.theme-preview img {
-  width: 32px;
-  height: 32px;
+.theme-face img {
+  display: block;
+  width: 128px;
+  height: 128px;
+  margin: -10px 0 0 -28px;
 }
 
 .menu-form label {
@@ -224,14 +231,25 @@ body {
   font-size: 18px;
 }
 
+/* The side panel fills its height so the power legend can sit at the bottom. */
+.hud {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
 .hud-timer {
-  font-size: 32px;
+  font-size: 64px;
+  line-height: 1.1;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   margin: 4px 0 16px;
 }
 
+/* "Closing!" is wider than a clock, so it stays at a size that fits the panel. */
 .hud-timer.is-closing {
+  font-size: 34px;
+  line-height: 64px;
   color: var(--bb-danger);
 }
 
@@ -268,10 +286,10 @@ body {
 }
 
 .hud-powers {
+  margin: auto 0 0;
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 4px 12px;
-  margin: 0;
   color: var(--bb-muted);
 }
 

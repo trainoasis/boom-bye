@@ -120,4 +120,5 @@ manifest({
   name: "Library",
   playerColors: colors.map(([c]) => c),
   effects: { blood: "#b3121b", tear: "#6ec6ff", dust: "#e8d9b5" },
+  sounds: { walk: "carpet" },
 });

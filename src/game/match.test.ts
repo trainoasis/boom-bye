@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { MATCH_START_COUNTDOWN_TICKS, TICK_RATE } from "./constants";
+import { COUNTDOWN_TICKS, TICK_RATE } from "./constants";
 import { createMatch, rankByPoints, stepMatch, type MatchPlayer } from "./match";
 
 const bots = (count: number): MatchPlayer[] =>
   Array.from({ length: count }, (_, id) => ({ id, name: `Bot ${id}`, isBot: true }));
 
 describe("match", () => {
-  it("counts down for five seconds before the first round", () => {
+  it("counts down before the first round", () => {
     const m = createMatch(bots(4), 1);
-    for (let i = 0; i < MATCH_START_COUNTDOWN_TICKS - 1; i++) stepMatch(m, []);
+    for (let i = 0; i < COUNTDOWN_TICKS - 1; i++) stepMatch(m, []);
     expect(m.phase).toBe("countdown");
     stepMatch(m, []);
     expect(m.phase).toBe("playing");

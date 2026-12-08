@@ -123,4 +123,5 @@ manifest({
   name: "Slavic village",
   playerColors: colors.map(([c]) => c),
   effects: { blood: "#b3121b", tear: "#6ec6ff", dust: "#d8c7a3" },
+  sounds: { walk: "grass" },
 });
