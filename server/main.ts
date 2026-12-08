@@ -80,3 +80,12 @@ server.on("upgrade", (req, socket) => {
   if (new URL(req.url ?? "/", "http://localhost").pathname !== GAME_SOCKET_PATH) socket.destroy();
 });
 server.listen(PORT, () => console.log(`Boom Bye running on http://localhost:${PORT}`));
+
+// In a container Node runs as the first process and ignores stop signals unless told
+// otherwise, so `docker stop` would hang for 10 seconds. Games live in memory and end here.
+for (const signal of ["SIGTERM", "SIGINT"] as const) {
+  process.on(signal, () => {
+    console.log(`Got ${signal}, stopping`);
+    process.exit(0);
+  });
+}

@@ -19,6 +19,19 @@ npm start          # production: serves dist/ and runs online rooms (PORT, defau
 
 Needs Node 22.18 or newer: the server runs its TypeScript files directly, with no build step.
 
+### With Docker
+
+The image holds everything (Node, the built game, the server), so any host that can run a
+container can run the game:
+
+```sh
+docker build -t boom-bye .
+docker run -p 8080:8080 boom-bye   # open http://localhost:8080
+```
+
+The container listens on port 8080 (or `PORT`), answers health checks on `/health`, and runs
+as a normal user. Run exactly one copy: rooms live in its memory.
+
 Move with the arrow keys or WASD. Drop a bomb with Space. Mute with M (or the button in the
 side panel).
 
@@ -151,8 +164,8 @@ don't contact Google Fonts.
 ## Roadmap
 
 1. Local game against bots. **Done.**
-2. Online rooms with theme votes and "I'm ready". **Done.** Still to do: put it on a host
-   that supports WebSockets and runs Node 22.18 or newer.
+2. Online rooms with theme votes and "I'm ready". **Done.** Still to do: run the Docker image
+   on a host (one copy, always on).
 3. Chat during a game, so players can blame each other. Messages last only for that game.
 4. Teams: 2 vs 2 and 4 vs 4.
 

@@ -31,6 +31,8 @@ levels from an existing game.
   same rooms inside `npm run dev`.
 - `public/themes/<id>/` holds the three themes: `slavic`, `space`, `library`.
 - `scripts/art/` generates the built-in theme art (`npm run art`).
+- `Dockerfile` builds the game and packs it with the server into one image (Node 24). If the
+  server starts importing a new folder, add it to the `COPY` lines.
 
 ## Rules for changes
 
