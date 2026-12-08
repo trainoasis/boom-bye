@@ -3,18 +3,21 @@
 A bomb-maze party game for the browser, for 2 to 8 players. Drop bombs, break blocks, grab
 power-ups, and be the last one standing.
 
-Right now you play against bots in your browser. Online rooms that you share with a link
-come next (see Roadmap).
+Play against bots in your browser, or online with friends: start a game, send them the
+link, and everyone clicks "I'm ready".
 
 ## Run it
 
 ```sh
 npm install
-npm run dev        # open the printed URL
-npm test           # rules tests
+npm run dev        # open the printed URL; online rooms work here too
+npm test           # rules, server and protocol tests
 npm run typecheck
-npm run build      # static site in dist/
+npm run build      # build the game into dist/
+npm start          # production: serves dist/ and runs online rooms (PORT, default 8080)
 ```
+
+Needs Node 22.18 or newer: the server runs its TypeScript files directly, with no build step.
 
 Move with the arrow keys or WASD. Drop a bomb with Space. Mute with M (or the button in the
 side panel).
@@ -26,15 +29,44 @@ side panel).
 - A blast that reaches another bomb sets it off too.
 - Touching fire kills you.
 - Broken blocks sometimes drop a power-up: an extra bomb, more fire, or more speed.
-- After 1:30 the arena starts closing. Walls fill in from the outside, one tile every 0.2 s,
-  and a wall that lands on you kills you. Change the 1:30 with `ARENA_CLOSES_AFTER_SECONDS`
-  in `src/game/constants.ts`.
+- The arena starts closing after 1:30 with 2 players, and sooner with more: 5 seconds less per
+  extra player, down to 1:00 with 8. Walls fill in from the outside, one tile every 0.2 s, and
+  a wall that lands on you kills you. Change the two ends with
+  `ARENA_CLOSES_AFTER_SECONDS_2_PLAYERS` and `ARENA_CLOSES_AFTER_SECONDS_8_PLAYERS` in
+  `src/game/constants.ts`.
 - Last one standing wins the round. Players who die at the same moment share a place.
 - A match is 3 rounds. Each round you get 1 point for every player you outlast, so only last
   place gets 0, and the round winner gets 1 bonus point (`WINNER_BONUS_POINTS`). With 8
   players that is 8 / 6 / 5 / 4 / 3 / 2 / 1 / 0. Players who die at the same moment share the
   place and its points, with no bonus if they were the last ones. The podium at the end ranks
   players by total points.
+
+## Online play
+
+- **Play online** creates a room. Its link (`?room=abc123`) is shown in the lobby to send to
+  friends. Up to 8 players.
+- Everyone votes for a theme and clicks **I'm ready**. The lobby shows who isn't ready yet.
+  The 3-second countdown starts once at least 2 players are in and all of them are ready.
+  Most votes wins the theme; a tie is settled at random.
+- The server runs the match (the same rules code as the bot game) 30 times a second and
+  sends everyone the result. Browsers only send key presses.
+- **Dropped connection:** the browser reconnects by itself within a few seconds and gets its
+  seat back, even mid-game. A refresh does the same. While someone is gone their player
+  stands still. In the lobby a seat is kept for 20 seconds before it is freed.
+- **Leaving:** the Leave button frees your lobby seat at once. Leaving mid-game leaves your
+  player standing still for the rest of the match.
+- **Two tabs:** opening the same seat in a second tab (for example "Duplicate tab") moves you
+  there, and the first tab drops out of the game with a message.
+- **Joining late:** someone who opens the link during a game waits in the lobby and plays the
+  next one.
+- After the final results the room goes back to the lobby by itself (after 15 seconds), and
+  everyone readies up again.
+- Rooms live in the server's memory, so restarting the server ends all games. An
+  unexpected error in one room closes only that room, not the server.
+
+The code is in `server/` (rooms, WebSocket, production server) and `src/net/protocol.ts`
+(every message, checked strictly on the server). Limits: 2 KB per message, about 60 messages
+a second per player, 500 rooms.
 
 ## Themes
 
@@ -118,11 +150,9 @@ don't contact Google Fonts.
 
 ## Roadmap
 
-1. Local game against bots. **Done.** Polishing it now.
-2. Online rooms: create a room and share the link. Everyone types a name, votes for a
-   theme, and clicks "I'm ready". The lobby shows clearly who isn't ready yet. The countdown
-   starts when everyone is ready. A server runs the same rules code. Then deploy to a host
-   that supports WebSockets.
+1. Local game against bots. **Done.**
+2. Online rooms with theme votes and "I'm ready". **Done.** Still to do: put it on a host
+   that supports WebSockets and runs Node 22.18 or newer.
 3. Chat during a game, so players can blame each other. Messages last only for that game.
 4. Teams: 2 vs 2 and 4 vs 4.
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { COUNTDOWN_TICKS, TICK_RATE } from "./constants";
-import { createMatch, rankByPoints, roundPoints, stepMatch, type MatchPlayer } from "./match";
+import { COUNTDOWN_TICKS, TICK_RATE } from "./constants.ts";
+import { createMatch, rankByPoints, roundPoints, stepMatch, type MatchPlayer } from "./match.ts";
 
 const bots = (count: number): MatchPlayer[] =>
   Array.from({ length: count }, (_, id) => ({ id, name: `Bot ${id}`, isBot: true }));

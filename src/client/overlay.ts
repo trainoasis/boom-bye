@@ -1,12 +1,14 @@
-import { CLOSING_BANNER_TICKS, CLOSING_START_TICKS, GO_BANNER_TICKS, TICK_RATE } from "../game/constants";
-import type { MatchState, Standing } from "../game/match";
-import { h, ordinal } from "./dom";
-import type { MatchView } from "./localMatch";
-import type { Theme } from "./theme";
+import { CLOSING_BANNER_TICKS, GO_BANNER_TICKS, TICK_RATE } from "../game/constants.ts";
+import type { MatchState, Standing } from "../game/match.ts";
+import { h, ordinal } from "./dom.ts";
+import type { MatchView } from "./localMatch.ts";
+import type { Theme } from "./theme.ts";
 
-interface OverlayActions {
-  playAgain: () => void;
+// Online games have no "Play again": the room goes back to its lobby by itself.
+export interface OverlayActions {
+  playAgain?: () => void;
   menu: () => void;
+  menuLabel?: string;
 }
 
 export const createOverlay = (root: HTMLElement, theme: Theme, actions: OverlayActions) => {
@@ -57,10 +59,15 @@ export const createOverlay = (root: HTMLElement, theme: Theme, actions: OverlayA
         h("div", "podium-block", h("span", "", ordinal(place))),
       );
 
-    const playAgain = h("button", "btn primary", "Play again");
-    playAgain.addEventListener("click", actions.playAgain);
-    const menu = h("button", "btn", "Menu");
+    const buttons: HTMLElement[] = [];
+    if (actions.playAgain) {
+      const playAgain = h("button", "btn primary", "Play again");
+      playAgain.addEventListener("click", actions.playAgain);
+      buttons.push(playAgain);
+    }
+    const menu = h("button", "btn", actions.menuLabel ?? "Menu");
     menu.addEventListener("click", actions.menu);
+    buttons.push(menu);
 
     return h(
       "div",
@@ -74,7 +81,8 @@ export const createOverlay = (root: HTMLElement, theme: Theme, actions: OverlayA
           h("li", "", h("span", "place", ordinal(s.place)), nameTag(m, s.id, localId), h("span", "points", `${s.points} pts`)),
         ),
       ),
-      h("div", "actions", playAgain, menu),
+      actions.playAgain ? "" : h("p", "muted", "Back to the lobby in a moment…"),
+      h("div", "actions", ...buttons),
     );
   };
 
@@ -87,7 +95,8 @@ export const createOverlay = (root: HTMLElement, theme: Theme, actions: OverlayA
       case "playing": {
         const tick = m.round.tick;
         if (tick < GO_BANNER_TICKS) return ["go", h("div", "countdown", "GO!")];
-        if (tick >= CLOSING_START_TICKS && tick < CLOSING_START_TICKS + CLOSING_BANNER_TICKS) {
+        const closesAt = m.round.closingStartTick;
+        if (tick >= closesAt && tick < closesAt + CLOSING_BANNER_TICKS) {
           return ["closing", h("div", "banner", "Hurry! The arena is closing")];
         }
         return ["", null];

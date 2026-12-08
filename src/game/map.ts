@@ -1,6 +1,6 @@
-import { BLOCK_DENSITY, ITEM_CHANCE } from "./constants";
-import { nextRandom } from "./rng";
-import { Tile, type ItemKind, type Point, type RngState } from "./types";
+import { BLOCK_DENSITY, ITEM_CHANCE } from "./constants.ts";
+import { nextRandom } from "./rng.ts";
+import { Tile, type ItemKind, type Point, type RngState } from "./types.ts";
 
 export const mapSize = (playerCount: number) =>
   playerCount <= 4 ? { width: 15, height: 13 } : { width: 19, height: 15 };

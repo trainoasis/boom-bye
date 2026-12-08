@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { botInput } from "./bot";
-import { CLOSING_START_TICKS, TICK_RATE } from "./constants";
-import { createRound, stepRound } from "./round";
-import { roundFromAscii } from "./testMap";
-import { Tile } from "./types";
+import { botInput } from "./bot.ts";
+import { closingStartTicks, TICK_RATE } from "./constants.ts";
+import { createRound, stepRound } from "./round.ts";
+import { roundFromAscii } from "./testMap.ts";
+import { Tile } from "./types.ts";
 
 const runBots = (seed: number, players: number, seconds: number) => {
   const s = createRound(players, seed);
@@ -30,9 +30,10 @@ describe("botInput", () => {
   });
 
   it("stays out of the closing arena's way until it runs out of room", () => {
-    const s = runBots(11, 2, CLOSING_START_TICKS / TICK_RATE + 5);
+    const closesAt = closingStartTicks(2);
+    const s = runBots(11, 2, closesAt / TICK_RATE + 5);
     const crushed = s.players.filter(
-      (p) => p.deathTick !== null && p.deathTick > CLOSING_START_TICKS && p.deathTick < CLOSING_START_TICKS + 5 * TICK_RATE,
+      (p) => p.deathTick !== null && p.deathTick > closesAt && p.deathTick < closesAt + 5 * TICK_RATE,
     );
     expect(crushed).toHaveLength(0);
   });

@@ -1,4 +1,4 @@
-import type { Dir, PlayerInput } from "../game/types";
+import type { Dir, PlayerInput } from "../game/types.ts";
 
 const KEY_DIRS: Record<string, Dir> = {
   ArrowUp: "up",

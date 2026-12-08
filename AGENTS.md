@@ -21,6 +21,14 @@ levels from an existing game.
     holds the blood, tears, dust and stains. These are visual only and use `Math.random`.
   - `sound.ts` makes the sounds with Web Audio. `matchSounds.ts` decides when to play them
     by comparing each tick with the last one, so it will work unchanged for online games.
+  - `net.ts` keeps the connection to an online room (reconnects, pings). `netMatch.ts` turns
+    server snapshots into the same `MatchSession` the bot game uses. `lobby.ts` draws the lobby.
+- `src/net/protocol.ts` defines every message between browser and server and checks what
+  browsers send. Snapshots leave out what players shouldn't see (items under blocks, the seed).
+- `server/` runs online rooms: `room.ts` (seats, ready, votes, the match loop; no sockets, so it
+  is tested with fake connections), `socket.ts` (the `/ws` WebSocket, limits, heartbeat),
+  `main.ts` (production server). In development a Vite plugin in `vite.config.ts` runs the
+  same rooms inside `npm run dev`.
 - `public/themes/<id>/` holds the three themes: `slavic`, `space`, `library`.
 - `scripts/art/` generates the built-in theme art (`npm run art`).
 
@@ -34,11 +42,16 @@ levels from an existing game.
   colours are only fallbacks for missing sprites.
 - Player names come from users. Put them in the page with `textContent` or the `h()` helper,
   never with `innerHTML`.
+- The server runs TypeScript directly with Node, so every relative import needs its `.ts`
+  ending and only type syntax Node can strip is allowed (`tsc` enforces both).
+- The server decides everything in an online game. Never trust an id, position or theme from a
+  browser; add any new message to `parseClientMessage` with strict checks.
 
 ## Commands
 
 - `npm run dev` starts the dev server.
-- `npm test` runs the rules tests (Vitest). Tests sit next to the file they test.
+- `npm test` runs the tests (Vitest). Tests sit next to the file they test.
+- `npm start` runs the production server after `npm run build`.
 - `npm run typecheck` runs `tsc --noEmit` (strict).
 - `npm run build` builds the static site into `dist/`.
 

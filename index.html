@@ -31,9 +31,37 @@
             <legend>Theme</legend>
             <div id="themes" class="theme-options"></div>
           </fieldset>
-          <button type="submit" class="btn primary">Play vs bots</button>
+          <p id="menu-error" class="menu-error" role="alert" hidden></p>
+          <div class="menu-actions">
+            <button type="submit" id="play-online" class="btn primary">Play online</button>
+            <button type="submit" id="play-bots" class="btn">Play vs bots</button>
+          </div>
         </form>
         <p class="muted">Move with the arrow keys or WASD. Drop a bomb with Space. Mute with M.</p>
+      </section>
+
+      <section id="lobby" class="screen menu" hidden>
+        <h1 class="logo">Boom Bye</h1>
+        <div class="panel lobby-panel">
+          <label class="share">
+            <span>Send this link to your friends</span>
+            <span class="share-row">
+              <input id="room-link" readonly />
+              <button id="copy-link" type="button" class="btn">Copy</button>
+            </span>
+          </label>
+          <h2>Players</h2>
+          <ol id="lobby-seats" class="lobby-seats"></ol>
+          <p id="lobby-status" class="lobby-status" aria-live="polite"></p>
+          <fieldset class="theme-picker">
+            <legend>Vote for a theme</legend>
+            <div id="lobby-themes" class="theme-options"></div>
+          </fieldset>
+          <div class="menu-actions">
+            <button id="ready" type="button" class="btn primary ready-button">I'm ready</button>
+            <button id="lobby-leave" type="button" class="btn">Leave</button>
+          </div>
+        </div>
       </section>
 
       <section id="game" class="screen game" hidden>
@@ -50,6 +78,7 @@
         </div>
       </section>
     </main>
+    <div id="connection-banner" class="connection-banner" role="status" hidden>Reconnecting…</div>
     <script type="module" src="/src/client/main.ts"></script>
   </body>
 </html>

@@ -1,6 +1,6 @@
-import { BASE_SPEED, SPEED_STEP, TICK_RATE } from "./constants";
-import { bombAt, inBounds, tileIndex } from "./grid";
-import { DIR_VECTORS, Tile, type Dir, type RoundPlayer, type RoundState } from "./types";
+import { BASE_SPEED, SPEED_STEP, TICK_RATE } from "./constants.ts";
+import { bombAt, inBounds, tileIndex } from "./grid.ts";
+import { DIR_VECTORS, Tile, type Dir, type RoundPlayer, type RoundState } from "./types.ts";
 
 const EPS = 1e-6;
 

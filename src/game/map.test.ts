@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { generateMap, mapSize } from "./map";
-import { Tile } from "./types";
+import { generateMap, mapSize } from "./map.ts";
+import { Tile } from "./types.ts";
 
 describe("generateMap", () => {
   it.each([

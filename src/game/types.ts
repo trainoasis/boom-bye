@@ -66,6 +66,8 @@ export interface RoundState {
   bombs: Bomb[];
   players: RoundPlayer[];
   tick: number;
+  // The tick the arena starts closing; depends on how many players the round started with.
+  closingStartTick: number;
   endTick: number | null;
   over: boolean;
   rng: RngState;

@@ -1,8 +1,8 @@
-import { CLOSING_START_TICKS, TICK_RATE } from "../game/constants";
-import type { ItemKind, RoundPlayer } from "../game/types";
-import type { MatchView } from "./localMatch";
-import { h } from "./dom";
-import { spriteUrl, type Theme } from "./theme";
+import { TICK_RATE } from "../game/constants.ts";
+import type { ItemKind, RoundPlayer } from "../game/types.ts";
+import type { MatchView } from "./localMatch.ts";
+import { h } from "./dom.ts";
+import { spriteUrl, type Theme } from "./theme.ts";
 
 // Each power shows the theme's picture of the item that raises it.
 const POWERS: Array<{ item: ItemKind; label: string; value: (p: RoundPlayer) => number }> = [
@@ -20,7 +20,7 @@ export const createHud = (root: HTMLElement, theme: Theme) => {
   return (view: MatchView) => {
     const { match: m, localId } = view;
     const r = m.round;
-    const secondsLeft = Math.max(0, Math.ceil((CLOSING_START_TICKS - r.tick) / TICK_RATE));
+    const secondsLeft = Math.max(0, Math.ceil((r.closingStartTick - r.tick) / TICK_RATE));
     const me = r.players[localId];
     const key = JSON.stringify([
       m.roundNumber,

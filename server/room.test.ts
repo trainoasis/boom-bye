@@ -1,0 +1,205 @@
+import { describe, expect, it } from "vitest";
+import { COUNTDOWN_TICKS, TICK_RATE } from "../src/game/constants.ts";
+import { MAX_SEATS, type ServerMessage, type Snapshot } from "../src/net/protocol.ts";
+import { createRoom, EMPTY_ROOM_MS, LOBBY_GRACE_MS, type Conn, type Room } from "./room.ts";
+
+const STEP = 1000 / TICK_RATE;
+
+const fakeConn = () => {
+  const messages: ServerMessage[] = [];
+  const conn: Conn = { send: (text) => messages.push(JSON.parse(text)), close: () => {} };
+  const all = <T extends ServerMessage["type"]>(type: T) =>
+    messages.filter((m): m is Extract<ServerMessage, { type: T }> => m.type === type);
+  const last = <T extends ServerMessage["type"]>(type: T) => all(type).at(-1);
+  return { conn, messages, all, last };
+};
+
+// Runs the room's clock forward in game-tick steps.
+const run = (room: Room, from: number, ms: number) => {
+  let t = from;
+  while (t < from + ms) {
+    t += STEP;
+    room.update(t);
+  }
+  return t;
+};
+
+const twoReady = () => {
+  const room = createRoom("abcdef", 0, () => 0);
+  const a = fakeConn();
+  const b = fakeConn();
+  room.join(a.conn, "Ana", null, null, 0);
+  room.join(b.conn, "Bor", null, null, 0);
+  room.handle(a.conn, { type: "ready", ready: true }, 0);
+  room.handle(b.conn, { type: "ready", ready: true }, 0);
+  return { room, a, b };
+};
+
+const lastSnapshot = (c: ReturnType<typeof fakeConn>): Snapshot => {
+  const state = c.last("state");
+  if (!state) throw new Error("no state yet");
+  return state.snapshot;
+};
+
+describe("room", () => {
+  it("starts once every player is ready, and not before", () => {
+    const room = createRoom("abcdef", 0, () => 0);
+    const a = fakeConn();
+    const b = fakeConn();
+    room.join(a.conn, "Ana", null, null, 0);
+    room.join(b.conn, "Bor", null, null, 0);
+    room.handle(a.conn, { type: "ready", ready: true }, 0);
+    expect(a.all("start")).toHaveLength(0);
+    room.handle(b.conn, { type: "ready", ready: true }, 0);
+    expect(a.last("start")?.you).toBe(0);
+    expect(b.last("start")?.you).toBe(1);
+    expect(b.last("start")?.players.map((p) => p.name)).toEqual(["Ana", "Bor"]);
+  });
+
+  it("does not start with a single player", () => {
+    const room = createRoom("abcdef", 0);
+    const a = fakeConn();
+    room.join(a.conn, "Ana", null, null, 0);
+    room.handle(a.conn, { type: "ready", ready: true }, 0);
+    run(room, 0, 1000);
+    expect(a.all("start")).toHaveLength(0);
+  });
+
+  it("plays the theme with the most votes", () => {
+    const room = createRoom("abcdef", 0, () => 0.99);
+    const conns = [fakeConn(), fakeConn(), fakeConn()];
+    const votes = ["library", "space", "space"] as const;
+    conns.forEach((c, i) => room.join(c.conn, `P${i}`, null, votes[i], 0));
+    conns.forEach((c) => room.handle(c.conn, { type: "ready", ready: true }, 0));
+    expect(conns[0].last("start")?.theme).toBe("space");
+  });
+
+  it("keeps a lost player's lobby seat for a while, then frees it so the rest can start", () => {
+    const room = createRoom("abcdef", 0);
+    const [a, b, c] = [fakeConn(), fakeConn(), fakeConn()];
+    room.join(a.conn, "Ana", null, null, 0);
+    room.join(b.conn, "Bor", null, null, 0);
+    room.join(c.conn, "Cene", null, null, 0);
+    room.disconnect(b.conn, 0);
+    room.handle(a.conn, { type: "ready", ready: true }, 0);
+    room.handle(c.conn, { type: "ready", ready: true }, 0);
+    let t = run(room, 0, LOBBY_GRACE_MS - 1000);
+    expect(a.all("start")).toHaveLength(0);
+    expect(a.last("lobby")?.seats.find((s) => s.name === "Bor")?.connected).toBe(false);
+    t = run(room, t, 2000);
+    expect(a.last("start")?.players.map((p) => p.name)).toEqual(["Ana", "Cene"]);
+  });
+
+  it("gives a returning player their seat back when they bring their token", () => {
+    const room = createRoom("abcdef", 0);
+    const a = fakeConn();
+    room.join(a.conn, "Ana", null, null, 0);
+    const welcome = a.last("welcome");
+    room.disconnect(a.conn, 0);
+    const again = fakeConn();
+    room.join(again.conn, "Ana", welcome?.token ?? null, null, 1000);
+    expect(again.last("welcome")?.seatId).toBe(welcome?.seatId);
+    expect(again.last("lobby")?.seats).toHaveLength(1);
+  });
+
+  it("lets a player rejoin a running game", () => {
+    const { room, b } = twoReady();
+    const token = b.last("welcome")?.token ?? null;
+    room.disconnect(b.conn, 100);
+    const again = fakeConn();
+    room.join(again.conn, "Bor", token, null, 200);
+    expect(again.last("start")?.you).toBe(1);
+    run(room, 200, 200);
+    expect(again.all("state").length).toBeGreaterThan(0);
+  });
+
+  it("moves a player who sends a direction, and drops a bomb on request", () => {
+    const { room, a } = twoReady();
+    let t = run(room, 0, (COUNTDOWN_TICKS + 1) * STEP);
+    const start = lastSnapshot(a).round.players[0];
+    room.handle(a.conn, { type: "dir", dir: "right" }, t);
+    t = run(room, t, 200);
+    expect(lastSnapshot(a).round.players[0].x).toBeGreaterThan(start.x);
+    room.handle(a.conn, { type: "dir", dir: null }, t);
+    room.handle(a.conn, { type: "bomb" }, t);
+    run(room, t, STEP * 2);
+    expect(lastSnapshot(a).round.bombs).toHaveLength(1);
+  });
+
+  it("keeps someone who joins mid-game waiting for the next one", () => {
+    const { room } = twoReady();
+    const c = fakeConn();
+    room.join(c.conn, "Cene", null, null, 0);
+    run(room, 0, 500);
+    expect(c.all("start")).toHaveLength(0);
+    expect(c.all("state")).toHaveLength(0);
+    expect(c.last("lobby")?.seats.find((s) => s.name === "Cene")?.inGame).toBe(false);
+  });
+
+  it("goes back to the lobby after the final results, ready for another game", () => {
+    const { room, a, b } = twoReady();
+    let t = 0;
+    while (a.last("lobby")?.playing !== false && t < 15 * 60_000) t = run(room, t, 5000);
+    expect(a.last("lobby")?.playing).toBe(false);
+    expect(a.last("lobby")?.seats.every((s) => !s.ready)).toBe(true);
+    room.handle(a.conn, { type: "ready", ready: true }, t);
+    room.handle(b.conn, { type: "ready", ready: true }, t);
+    expect(a.all("start")).toHaveLength(2);
+  });
+
+  it("frees a lobby seat at once when a player leaves", () => {
+    const room = createRoom("abcdef", 0);
+    const a = fakeConn();
+    const b = fakeConn();
+    room.join(a.conn, "Ana", null, null, 0);
+    room.join(b.conn, "Bor", null, null, 0);
+    room.handle(b.conn, { type: "leave" }, 0);
+    expect(a.last("lobby")?.seats.map((s) => s.name)).toEqual(["Ana"]);
+  });
+
+  it("keeps a player who leaves a running game in it, standing still", () => {
+    const { room, a, b } = twoReady();
+    room.handle(b.conn, { type: "leave" }, 0);
+    expect(a.last("lobby")?.seats.find((s) => s.name === "Bor")?.connected).toBe(false);
+    const before = a.all("state").length;
+    run(room, 0, 200);
+    expect(a.all("state").length).toBeGreaterThan(before);
+  });
+
+  it("tells the old connection when the same seat is opened somewhere else", () => {
+    const room = createRoom("abcdef", 0);
+    const first = fakeConn();
+    room.join(first.conn, "Ana", null, null, 0);
+    const second = fakeConn();
+    room.join(second.conn, "Ana", first.last("welcome")?.token ?? null, null, 0);
+    expect(first.last("error")?.code).toBe("replaced");
+    expect(second.last("welcome")?.seatId).toBe(first.last("welcome")?.seatId);
+  });
+
+  it("tells everyone and closes when something goes wrong", () => {
+    const { room, a, b } = twoReady();
+    room.fail();
+    expect(a.last("error")?.code).toBe("room-closed");
+    expect(b.last("error")?.code).toBe("room-closed");
+    expect(room.isClosed()).toBe(true);
+  });
+
+  it("turns players away once all seats are taken", () => {
+    const room = createRoom("abcdef", 0);
+    const conns = Array.from({ length: MAX_SEATS + 1 }, fakeConn);
+    conns.forEach((c, i) => room.join(c.conn, `P${i}`, null, null, 0));
+    expect(conns[MAX_SEATS - 1].last("welcome")).toBeDefined();
+    expect(conns[MAX_SEATS].last("error")?.code).toBe("room-full");
+  });
+
+  it("closes after everybody has been gone for a while", () => {
+    const room = createRoom("abcdef", 0);
+    const a = fakeConn();
+    room.join(a.conn, "Ana", null, null, 0);
+    room.disconnect(a.conn, 0);
+    run(room, 0, EMPTY_ROOM_MS - 1000);
+    expect(room.isClosed()).toBe(false);
+    run(room, EMPTY_ROOM_MS - 1000, 2000);
+    expect(room.isClosed()).toBe(true);
+  });
+});

@@ -1,11 +1,11 @@
-import { createHud } from "./hud";
-import { createKeyboard } from "./input";
-import type { MatchSession } from "./localMatch";
-import { createMatchSounds } from "./matchSounds";
-import { createOverlay } from "./overlay";
-import { createRenderer } from "./render";
-import type { Sound } from "./sound";
-import type { Theme } from "./theme";
+import { createHud } from "./hud.ts";
+import { createKeyboard } from "./input.ts";
+import type { MatchSession } from "./localMatch.ts";
+import { createMatchSounds } from "./matchSounds.ts";
+import { createOverlay, type OverlayActions } from "./overlay.ts";
+import { createRenderer } from "./render.ts";
+import type { Sound } from "./sound.ts";
+import type { Theme } from "./theme.ts";
 
 interface GameScreenElements {
   canvas: HTMLCanvasElement;
@@ -13,17 +13,12 @@ interface GameScreenElements {
   overlay: HTMLElement;
 }
 
-interface GameScreenActions {
-  playAgain: () => void;
-  menu: () => void;
-}
-
 // Runs one match on screen until stopped. Returns the stop function.
 export const runGameScreen = (
   session: MatchSession,
   theme: Theme,
   elements: GameScreenElements,
-  actions: GameScreenActions,
+  actions: OverlayActions,
   sound: Sound,
 ) => {
   const keyboard = createKeyboard();

@@ -1,9 +1,9 @@
-import { upcomingClosings } from "./closing";
-import { BOMB_FUSE_TICKS, FLAME_TICKS } from "./constants";
-import { blastCells, bombAt, cellPoint, playerCell, tileIndex } from "./grid";
-import { canEnter, isAligned, speedPerTick } from "./movement";
-import { shuffled } from "./rng";
-import { activeBombs } from "./round";
+import { upcomingClosings } from "./closing.ts";
+import { BOMB_FUSE_TICKS, FLAME_TICKS } from "./constants.ts";
+import { blastCells, bombAt, cellPoint, playerCell, tileIndex } from "./grid.ts";
+import { canEnter, isAligned, speedPerTick } from "./movement.ts";
+import { shuffled } from "./rng.ts";
+import { activeBombs } from "./round.ts";
 import {
   DIR_VECTORS,
   DIRS,
@@ -13,7 +13,7 @@ import {
   type PlayerInput,
   type RoundPlayer,
   type RoundState,
-} from "./types";
+} from "./types.ts";
 
 const SAFETY_TICKS = 4;
 const CLOSING_LOOKAHEAD_TICKS = BOMB_FUSE_TICKS;

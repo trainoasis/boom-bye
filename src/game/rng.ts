@@ -1,4 +1,4 @@
-import type { RngState } from "./types";
+import type { RngState } from "./types.ts";
 
 // mulberry32: the seed lives in plain state, so a round replays the same way from the same seed.
 export const nextRandom = (rng: RngState): number => {

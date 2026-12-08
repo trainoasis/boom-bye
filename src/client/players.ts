@@ -1,9 +1,9 @@
-import { TICK_RATE } from "../game/constants";
-import type { RoundPlayer } from "../game/types";
-import type { Effects } from "./effects";
-import type { MatchView } from "./localMatch";
-import { createPoses } from "./playerPose";
-import { drawSprite, type Theme } from "./theme";
+import { TICK_RATE } from "../game/constants.ts";
+import type { RoundPlayer } from "../game/types.ts";
+import type { Effects } from "./effects.ts";
+import type { MatchView } from "./localMatch.ts";
+import { createPoses } from "./playerPose.ts";
+import { drawSprite, type Theme } from "./theme.ts";
 
 const DEATH_SECONDS = 1.8;
 const TEAR_SECONDS = 1.1;

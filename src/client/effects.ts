@@ -1,4 +1,4 @@
-import { drawSprite, type EffectKind, type Theme } from "./theme";
+import { drawSprite, type EffectKind, type Theme } from "./theme.ts";
 
 // Flying drops have a fake height (z) above the floor and fall back down under gravity.
 const GRAVITY = 9;

@@ -1,4 +1,4 @@
-import { DIR_VECTORS, DIRS, Tile, type Point, type RoundState } from "./types";
+import { DIR_VECTORS, DIRS, Tile, type Point, type RoundState } from "./types.ts";
 
 type Grid = Pick<RoundState, "width" | "height">;
 

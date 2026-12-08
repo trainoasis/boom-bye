@@ -9,6 +9,7 @@
   --bb-accent: #ffb020;
   --bb-accent-text: #1a1206;
   --bb-danger: #e5484d;
+  --bb-ready: #2e9e5b;
   --bb-gold: #f5c542;
   --bb-silver: #c3cad6;
   --bb-bronze: #d08a4b;
@@ -191,6 +192,126 @@ body {
   border: 1px solid var(--bb-panel-border);
   background: var(--bb-field-bg);
   color: var(--bb-text);
+}
+
+.menu-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.menu-actions .btn {
+  flex: 1;
+}
+
+.menu-error {
+  margin: 0;
+  color: var(--bb-danger);
+  font-weight: 600;
+}
+
+/* Lobby */
+
+.lobby-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(520px, 100%);
+}
+
+.lobby-panel h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.share {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.share-row {
+  display: flex;
+  gap: 8px;
+}
+
+.share-row input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 10px 12px;
+  border-radius: calc(var(--bb-radius) * 0.75);
+  border: 1px solid var(--bb-panel-border);
+  background: var(--bb-field-bg);
+  color: var(--bb-text);
+}
+
+.lobby-seats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lobby-seat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lobby-seat.is-you .seat-name {
+  font-weight: 700;
+}
+
+.ready-badge {
+  flex: none;
+  min-width: 92px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 2px dashed var(--bb-muted);
+  color: var(--bb-muted);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.ready-badge.is-ready {
+  border: 2px solid var(--bb-ready);
+  background: var(--bb-ready);
+  color: #fff;
+}
+
+.seat-notes {
+  margin-left: auto;
+  color: var(--bb-muted);
+  font-size: 13px;
+  text-align: right;
+}
+
+.lobby-status {
+  margin: 0;
+  font-weight: 600;
+}
+
+.ready-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.connection-banner {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--bb-danger);
+  color: #fff;
+  font-weight: 700;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  z-index: 10;
 }
 
 /* Game */

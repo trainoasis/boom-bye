@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { BOMB_FUSE_TICKS, FLAME_TICKS, ROUND_END_DELAY_TICKS } from "./constants";
-import { tileIndex } from "./grid";
-import { roundPlacings, stepRound } from "./round";
-import { roundFromAscii } from "./testMap";
-import { Tile, type PlayerInput, type RoundState } from "./types";
+import { BOMB_FUSE_TICKS, FLAME_TICKS, ROUND_END_DELAY_TICKS } from "./constants.ts";
+import { tileIndex } from "./grid.ts";
+import { roundPlacings, stepRound } from "./round.ts";
+import { roundFromAscii } from "./testMap.ts";
+import { Tile, type PlayerInput, type RoundState } from "./types.ts";
 
 const idle: PlayerInput = { dir: null, bomb: false };
 const bomb: PlayerInput = { dir: null, bomb: true };

@@ -1,5 +1,5 @@
-import { createRound } from "./round";
-import { Tile, type ItemKind, type Point, type RoundState } from "./types";
+import { createRound } from "./round.ts";
+import { Tile, type ItemKind, type Point, type RoundState } from "./types.ts";
 
 // Test helper: build a round from a picture. "#" wall, "x" block, "." floor.
 export const roundFromAscii = (rows: string[], players: Point[]): RoundState => {

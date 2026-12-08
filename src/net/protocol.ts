@@ -1,0 +1,228 @@
+// Messages between the browser and the game server, sent as JSON over a WebSocket.
+// The server runs the match; browsers only send what their player wants to do.
+
+import { MAX_PLAYERS } from "../game/constants.ts";
+import type { MatchPhase, MatchPlayer, MatchState, Standing } from "../game/match.ts";
+import { DIRS, type Bomb, type Dir, type ItemKind, type RoundPlayer, type RoundState, type Tile } from "../game/types.ts";
+
+export const THEME_IDS = ["slavic", "space", "library"] as const;
+export type ThemeId = (typeof THEME_IDS)[number];
+
+export const MIN_PLAYERS = 2;
+export const MAX_SEATS = MAX_PLAYERS;
+export const MAX_NAME_LENGTH = 16;
+export const ROOM_CODE_LENGTH = 6;
+const ROOM_CODE = /^[a-z0-9]{6}$/;
+const TOKEN = /^[a-f0-9]{32}$/;
+
+export type ClientMessage =
+  | { type: "create"; name: string; vote: ThemeId | null }
+  | { type: "join"; room: string; name: string; token: string | null; vote: ThemeId | null }
+  | { type: "ready"; ready: boolean }
+  | { type: "vote"; theme: ThemeId }
+  | { type: "dir"; dir: Dir | null }
+  | { type: "bomb" }
+  | { type: "leave" }
+  | { type: "ping" };
+
+export interface LobbySeat {
+  id: number;
+  name: string;
+  ready: boolean;
+  vote: ThemeId | null;
+  connected: boolean;
+  // False for someone who joined while a game was on and waits for the next one.
+  inGame: boolean;
+}
+
+// Every error is final: the browser stops trying to reconnect.
+// "replaced" means the same seat was opened again somewhere else (another tab).
+export type ErrorCode = "room-not-found" | "room-full" | "server-full" | "replaced" | "room-closed";
+
+export type ServerMessage =
+  | { type: "welcome"; room: string; seatId: number; token: string }
+  | { type: "lobby"; seats: LobbySeat[]; playing: boolean }
+  | { type: "start"; theme: ThemeId; players: MatchPlayer[]; you: number }
+  | { type: "state"; snapshot: Snapshot }
+  | { type: "error"; code: ErrorCode }
+  | { type: "pong" };
+
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null;
+
+export const isThemeId = (v: unknown): v is ThemeId => (THEME_IDS as readonly unknown[]).includes(v);
+
+export const cleanName = (v: unknown): string | null => {
+  if (typeof v !== "string") return null;
+  // Names are shown to other players, so control characters are dropped.
+  const name = [...v].filter((c) => c >= " " && c !== "\u007f").join("").trim().slice(0, MAX_NAME_LENGTH);
+  return name.length > 0 ? name : null;
+};
+
+// Anything that doesn't match exactly is dropped.
+export const parseClientMessage = (raw: string): ClientMessage | null => {
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch {
+    return null;
+  }
+  if (!isRecord(data)) return null;
+  const vote = isThemeId(data.vote) ? data.vote : null;
+  switch (data.type) {
+    case "create": {
+      const name = cleanName(data.name);
+      return name ? { type: "create", name, vote } : null;
+    }
+    case "join": {
+      const name = cleanName(data.name);
+      if (!name || typeof data.room !== "string" || !ROOM_CODE.test(data.room)) return null;
+      const token = typeof data.token === "string" && TOKEN.test(data.token) ? data.token : null;
+      return { type: "join", room: data.room, name, token, vote };
+    }
+    case "ready":
+      return typeof data.ready === "boolean" ? { type: "ready", ready: data.ready } : null;
+    case "vote":
+      return isThemeId(data.theme) ? { type: "vote", theme: data.theme } : null;
+    case "dir":
+      if (data.dir === null) return { type: "dir", dir: null };
+      return (DIRS as readonly unknown[]).includes(data.dir) ? { type: "dir", dir: data.dir as Dir } : null;
+    case "bomb":
+      return { type: "bomb" };
+    case "leave":
+      return { type: "leave" };
+    case "ping":
+      return { type: "ping" };
+    default:
+      return null;
+  }
+};
+
+export const isRoomCode = (v: string) => ROOM_CODE.test(v);
+
+// --- Snapshots: everything a browser needs to draw one tick, and nothing it shouldn't see
+// (items still hidden under blocks, the random seed, bot memory).
+
+type BombSnapshot = [x: number, y: number, ownerId: number, range: number, fuse: number];
+
+export interface Snapshot {
+  phase: MatchPhase;
+  phaseTicksLeft: number;
+  roundNumber: number;
+  roundsTotal: number;
+  scores: number[];
+  lastRound: Standing[] | null;
+  standings: Standing[] | null;
+  round: {
+    width: number;
+    height: number;
+    tick: number;
+    closingStartTick: number;
+    endTick: number | null;
+    over: boolean;
+    // One character per cell.
+    tiles: string;
+    items: string;
+    // Pairs of [cell, ticks left] for cells on fire.
+    flames: number[];
+    bombs: BombSnapshot[];
+    players: RoundPlayer[];
+  };
+}
+
+const ITEM_CODES: Record<ItemKind, string> = { bomb: "b", fire: "f", speed: "s" };
+const ITEM_FROM_CODE: Record<string, ItemKind> = { b: "bomb", f: "fire", s: "speed" };
+const round3 = (v: number) => Math.round(v * 1000) / 1000;
+
+export const encodeSnapshot = (m: MatchState): Snapshot => {
+  const r = m.round;
+  const flames: number[] = [];
+  r.flames.forEach((ticks, cell) => {
+    if (ticks > 0) flames.push(cell, ticks);
+  });
+  return {
+    phase: m.phase,
+    phaseTicksLeft: m.phaseTicksLeft,
+    roundNumber: m.roundNumber,
+    roundsTotal: m.roundsTotal,
+    scores: m.scores,
+    lastRound: m.lastRound,
+    standings: m.standings,
+    round: {
+      width: r.width,
+      height: r.height,
+      tick: r.tick,
+      closingStartTick: r.closingStartTick,
+      endTick: r.endTick,
+      over: r.over,
+      tiles: r.tiles.join(""),
+      items: r.items.map((item) => (item ? ITEM_CODES[item] : ".")).join(""),
+      flames,
+      bombs: r.bombs.map((b) => [b.x, b.y, b.ownerId, b.range, b.fuse]),
+      players: r.players.map((p) => ({ ...p, x: round3(p.x), y: round3(p.y) })),
+    },
+  };
+};
+
+// Builds or updates a MatchState from a snapshot. The same round object is kept for the
+// whole round, because the screen and sounds spot a new round by a new round object.
+export const applySnapshot = (target: MatchState | null, snap: Snapshot, players: MatchPlayer[]): MatchState => {
+  const s = snap.round;
+  const cells = s.width * s.height;
+  const sameRound = target !== null && target.roundNumber === snap.roundNumber;
+  const round: RoundState = sameRound
+    ? target.round
+    : {
+        width: s.width,
+        height: s.height,
+        tiles: [],
+        hiddenItems: new Array<ItemKind | null>(cells).fill(null),
+        items: [],
+        flames: [],
+        bombs: [],
+        players: [],
+        tick: 0,
+        closingStartTick: s.closingStartTick,
+        endTick: null,
+        over: false,
+        rng: { seed: 0 },
+        bots: {},
+      };
+
+  const flames = new Array<number>(cells).fill(0);
+  for (let i = 0; i < s.flames.length; i += 2) flames[s.flames[i]] = s.flames[i + 1];
+  Object.assign(round, {
+    tick: s.tick,
+    closingStartTick: s.closingStartTick,
+    endTick: s.endTick,
+    over: s.over,
+    tiles: [...s.tiles].map((c) => Number(c) as Tile),
+    items: [...s.items].map((c) => ITEM_FROM_CODE[c] ?? null),
+    flames,
+    bombs: s.bombs.map(([x, y, ownerId, range, fuse]): Bomb => ({ x, y, ownerId, range, fuse, passThrough: [] })),
+    players: s.players,
+  });
+
+  const m: MatchState = target ?? {
+    players,
+    seed: 0,
+    roundNumber: snap.roundNumber,
+    roundsTotal: snap.roundsTotal,
+    phase: snap.phase,
+    phaseTicksLeft: snap.phaseTicksLeft,
+    round,
+    scores: snap.scores,
+    lastRound: snap.lastRound,
+    standings: snap.standings,
+  };
+  Object.assign(m, {
+    roundNumber: snap.roundNumber,
+    roundsTotal: snap.roundsTotal,
+    phase: snap.phase,
+    phaseTicksLeft: snap.phaseTicksLeft,
+    round,
+    scores: snap.scores,
+    lastRound: snap.lastRound,
+    standings: snap.standings,
+  });
+  return m;
+};

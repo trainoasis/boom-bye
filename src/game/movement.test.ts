@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { movePlayer } from "./movement";
-import { stepRound } from "./round";
-import { roundFromAscii } from "./testMap";
+import { movePlayer } from "./movement.ts";
+import { stepRound } from "./round.ts";
+import { roundFromAscii } from "./testMap.ts";
 
 const OPEN = [
   "#######",

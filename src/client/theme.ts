@@ -1,6 +1,7 @@
 // A theme is a folder under public/themes/<id>/ with a theme.json. See README "Themes".
 
-import type { WalkSound } from "./sound";
+import type { ThemeId } from "../net/protocol.ts";
+import type { WalkSound } from "./sound.ts";
 
 type SpriteSpec = string | { src: string; frames?: number; fps?: number };
 
@@ -24,7 +25,7 @@ interface Sprite {
 }
 
 export interface Theme {
-  id: string;
+  id: ThemeId;
   name: string;
   tileSize: number;
   playerColors: string[];
@@ -48,7 +49,7 @@ const loadImage = (src: string) =>
     image.src = src;
   });
 
-export const loadTheme = async (id: string): Promise<Theme> => {
+export const loadTheme = async (id: ThemeId): Promise<Theme> => {
   const base = `${import.meta.env.BASE_URL}themes/${id}/`;
   const response = await fetch(`${base}theme.json`);
   if (!response.ok) throw new Error(`Theme "${id}" not found`);

@@ -1,4 +1,4 @@
-import type { RoundPlayer } from "../game/types";
+import type { RoundPlayer } from "../game/types.ts";
 
 // Each player walks a little differently: step rate and wobble are scaled per slot.
 const QUIRKS = [1, 1.15, 0.9, 1.25, 0.95, 1.1, 0.85, 1.2];

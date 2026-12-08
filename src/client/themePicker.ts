@@ -1,17 +1,19 @@
-import { h } from "./dom";
-import { spriteUrl, type Theme } from "./theme";
+import { h } from "./dom.ts";
+import { spriteUrl, type Theme } from "./theme.ts";
 
 export const renderThemePicker = (
   root: HTMLElement,
   themes: Theme[],
-  selectedId: string,
+  selectedId: string | null,
   onSelect: (theme: Theme) => void,
 ) => {
+  // Each picker needs its own radio group name.
+  const group = root.id;
   root.replaceChildren(
     ...themes.map((theme) => {
       const input = h("input");
       input.type = "radio";
-      input.name = "theme";
+      input.name = group;
       input.value = theme.id;
       input.checked = theme.id === selectedId;
       input.addEventListener("change", () => onSelect(theme));

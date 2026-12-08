@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { BASE_SPEED, BOMB_FUSE_TICKS, CLOSING_START_TICKS, TICK_RATE } from "../game/constants";
-import { createMatch } from "../game/match";
-import { stepRound } from "../game/round";
-import { roundFromAscii } from "../game/testMap";
-import { createMatchSounds, STEP_TILES } from "./matchSounds";
-import type { WalkSound } from "./sound";
+import { BASE_SPEED, BOMB_FUSE_TICKS, TICK_RATE } from "../game/constants.ts";
+import { createMatch } from "../game/match.ts";
+import { stepRound } from "../game/round.ts";
+import { roundFromAscii } from "../game/testMap.ts";
+import { createMatchSounds, STEP_TILES } from "./matchSounds.ts";
+import type { WalkSound } from "./sound.ts";
 
 const setup = (walk: WalkSound | null = "grass") => {
   const m = createMatch(
@@ -53,7 +53,7 @@ describe("createMatchSounds", () => {
 
   it("stays quiet when the closing arena removes a bomb", () => {
     const { m, sound, watch } = setup();
-    m.round.tick = CLOSING_START_TICKS - 1;
+    m.round.tick = m.round.closingStartTick - 1;
     m.round.bombs.push({ x: 1, y: 1, ownerId: 1, range: 2, fuse: 50, passThrough: [] });
     watch(m, 0);
     expect(sound.bombPlaced).toHaveBeenCalledTimes(1);

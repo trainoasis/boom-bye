@@ -1,7 +1,7 @@
-import { TICK_RATE } from "../game/constants";
-import { createMatch, stepMatch, type MatchPlayer, type MatchState } from "../game/match";
-import { shuffled } from "../game/rng";
-import type { PlayerInput, Point } from "../game/types";
+import { TICK_RATE } from "../game/constants.ts";
+import { createMatch, stepMatch, type MatchPlayer, type MatchState } from "../game/match.ts";
+import { shuffled } from "../game/rng.ts";
+import type { PlayerInput, Point } from "../game/types.ts";
 
 const STEP_MS = 1000 / TICK_RATE;
 const MAX_CATCH_UP_MS = 250;

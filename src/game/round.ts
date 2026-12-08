@@ -1,5 +1,6 @@
 import {
   BOMB_FUSE_TICKS,
+  closingStartTicks,
   FLAME_TICKS,
   MAX_BOMBS,
   MAX_RANGE,
@@ -7,11 +8,11 @@ import {
   ROUND_END_DELAY_TICKS,
   START_BOMBS,
   START_RANGE,
-} from "./constants";
-import { closingCellAt } from "./closing";
-import { blastCells, bombAt, cellPoint, playerCell, playerTile, tileIndex } from "./grid";
-import { generateMap } from "./map";
-import { movePlayer, speedPerTick } from "./movement";
+} from "./constants.ts";
+import { closingCellAt } from "./closing.ts";
+import { blastCells, bombAt, cellPoint, playerCell, playerTile, tileIndex } from "./grid.ts";
+import { generateMap } from "./map.ts";
+import { movePlayer, speedPerTick } from "./movement.ts";
 import {
   Tile,
   type Bomb,
@@ -21,7 +22,7 @@ import {
   type Point,
   type RoundPlayer,
   type RoundState,
-} from "./types";
+} from "./types.ts";
 
 export const createRound = (playerCount: number, seed: number): RoundState => {
   const rng = { seed };
@@ -48,6 +49,7 @@ export const createRound = (playerCount: number, seed: number): RoundState => {
       speedLevel: 0,
     })),
     tick: 0,
+    closingStartTick: closingStartTicks(playerCount),
     endTick: null,
     over: false,
     rng,

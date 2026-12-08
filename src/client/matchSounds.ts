@@ -1,7 +1,7 @@
-import { tileIndex } from "../game/grid";
-import type { MatchState } from "../game/match";
-import type { Point, RoundState } from "../game/types";
-import type { Sound, WalkSound } from "./sound";
+import { tileIndex } from "../game/grid.ts";
+import type { MatchState } from "../game/match.ts";
+import type { Point, RoundState } from "../game/types.ts";
+import type { Sound, WalkSound } from "./sound.ts";
 
 const PAN_WIDTH = 0.7;
 const MAX_WAILS = 3;

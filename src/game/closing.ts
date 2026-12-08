@@ -1,5 +1,5 @@
-import { CLOSING_INTERVAL_TICKS, CLOSING_START_TICKS } from "./constants";
-import type { RoundState } from "./types";
+import { CLOSING_INTERVAL_TICKS } from "./constants.ts";
+import type { RoundState } from "./types.ts";
 
 const orders = new Map<string, number[]>();
 
@@ -32,7 +32,7 @@ export const closingOrder = (width: number, height: number): number[] => {
 };
 
 export const closingCellAt = (s: RoundState, tick: number): number | null => {
-  const step = (tick - CLOSING_START_TICKS) / CLOSING_INTERVAL_TICKS;
+  const step = (tick - s.closingStartTick) / CLOSING_INTERVAL_TICKS;
   if (step < 0 || !Number.isInteger(step)) return null;
   return closingOrder(s.width, s.height)[step] ?? null;
 };
@@ -41,9 +41,9 @@ export const closingCellAt = (s: RoundState, tick: number): number | null => {
 export const upcomingClosings = (s: RoundState, horizonTicks: number): Array<[number, number]> => {
   const out: Array<[number, number]> = [];
   const order = closingOrder(s.width, s.height);
-  const first = Math.max(0, Math.ceil((s.tick + 1 - CLOSING_START_TICKS) / CLOSING_INTERVAL_TICKS));
+  const first = Math.max(0, Math.ceil((s.tick + 1 - s.closingStartTick) / CLOSING_INTERVAL_TICKS));
   for (let step = first; step < order.length; step++) {
-    const inTicks = CLOSING_START_TICKS + step * CLOSING_INTERVAL_TICKS - s.tick;
+    const inTicks = s.closingStartTick + step * CLOSING_INTERVAL_TICKS - s.tick;
     if (inTicks > horizonTicks) break;
     out.push([order[step], inTicks]);
   }

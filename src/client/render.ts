@@ -1,12 +1,12 @@
-import { upcomingClosings } from "../game/closing";
-import { BOMB_FUSE_TICKS, CLOSING_INTERVAL_TICKS } from "../game/constants";
-import { inBounds, tileIndex } from "../game/grid";
-import { isPillar } from "../game/map";
-import { Tile, type RoundState } from "../game/types";
-import { createEffects } from "./effects";
-import type { MatchView } from "./localMatch";
-import { createPlayerLayer } from "./players";
-import { drawSprite, type Theme } from "./theme";
+import { upcomingClosings } from "../game/closing.ts";
+import { BOMB_FUSE_TICKS, CLOSING_INTERVAL_TICKS } from "../game/constants.ts";
+import { inBounds, tileIndex } from "../game/grid.ts";
+import { isPillar } from "../game/map.ts";
+import { Tile, type RoundState } from "../game/types.ts";
+import { createEffects } from "./effects.ts";
+import type { MatchView } from "./localMatch.ts";
+import { createPlayerLayer } from "./players.ts";
+import { drawSprite, type Theme } from "./theme.ts";
 
 const FALLBACK = {
   floor: "#3f7d4e",

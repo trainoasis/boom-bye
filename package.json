@@ -9,11 +9,20 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "art": "node scripts/art/slavic.mjs && node scripts/art/space.mjs && node scripts/art/library.mjs"
+    "art": "node scripts/art/slavic.mjs && node scripts/art/space.mjs && node scripts/art/library.mjs",
+    "start": "node server/main.ts"
   },
   "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/ws": "^8.18.2",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "ws": "^8.23.1"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }

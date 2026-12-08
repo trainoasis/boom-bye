@@ -1,12 +1,12 @@
-import { botInput } from "./bot";
+import { botInput } from "./bot.ts";
 import {
   COUNTDOWN_TICKS,
   ROUND_RESULTS_TICKS,
   ROUNDS_PER_MATCH,
   WINNER_BONUS_POINTS,
-} from "./constants";
-import { createRound, roundPlacings, stepRound } from "./round";
-import type { Placing, PlayerInput, RoundState } from "./types";
+} from "./constants.ts";
+import { createRound, roundPlacings, stepRound } from "./round.ts";
+import type { Placing, PlayerInput, RoundState } from "./types.ts";
 
 export interface MatchPlayer {
   id: number;

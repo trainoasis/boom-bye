@@ -1,5 +1,7 @@
-// How long a round runs before walls start filling the arena.
-export const ARENA_CLOSES_AFTER_SECONDS = 90;
+// How long a round runs before walls start filling the arena. More players means a shorter
+// wait: from the 2-player time down to the 8-player time, in equal steps.
+export const ARENA_CLOSES_AFTER_SECONDS_2_PLAYERS = 90;
+export const ARENA_CLOSES_AFTER_SECONDS_8_PLAYERS = 60;
 // How long the results stay on screen between rounds.
 export const ROUND_RESULTS_SECONDS = 7;
 // The countdown before every round (3 shows 3-2-1, then GO).
@@ -14,7 +16,11 @@ const seconds = (s: number) => Math.round(s * TICK_RATE);
 export const BOMB_FUSE_TICKS = seconds(2.5);
 export const FLAME_TICKS = seconds(0.5);
 export const ROUND_END_DELAY_TICKS = seconds(2);
-export const CLOSING_START_TICKS = seconds(ARENA_CLOSES_AFTER_SECONDS);
+export const closingStartTicks = (playerCount: number) => {
+  const share = Math.min(Math.max((playerCount - 2) / 6, 0), 1);
+  const wait = ARENA_CLOSES_AFTER_SECONDS_2_PLAYERS + (ARENA_CLOSES_AFTER_SECONDS_8_PLAYERS - ARENA_CLOSES_AFTER_SECONDS_2_PLAYERS) * share;
+  return seconds(wait);
+};
 // Once closing starts, one tile turns into a wall per interval, from the outside in.
 export const CLOSING_INTERVAL_TICKS = seconds(0.2);
 export const CLOSING_BANNER_TICKS = seconds(1.5);
