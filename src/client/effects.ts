@@ -4,6 +4,12 @@ import { drawSprite, type EffectKind, type Theme } from "./theme";
 const GRAVITY = 9;
 const MAX_STAINS = 400;
 
+// Blood stays fresh for a while, then dries up. Small drops vanish completely; the big splat
+// where someone died fades to a faint mark that lasts until the round ends.
+const STAIN_FRESH_SECONDS = 3;
+const STAIN_FADE_SECONDS = 4;
+const SPLAT_MARK_ALPHA = 0.25;
+
 // Positions are in tiles (a whole number is a tile centre), speeds in tiles per second.
 interface Particle {
   kind: EffectKind;
@@ -24,7 +30,11 @@ interface Stain {
   size: number;
   angle: number;
   sprite: boolean;
+  age: number;
 }
+
+// 0 while fresh, rising to 1 once fully dried.
+const dried = (s: Stain) => Math.min(1, Math.max(0, (s.age - STAIN_FRESH_SECONDS) / STAIN_FADE_SECONDS));
 
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
 
@@ -33,8 +43,8 @@ export const createEffects = (theme: Theme) => {
   let stains: Stain[] = [];
 
   const spawn = (p: Omit<Particle, "age">) => particles.push({ ...p, age: 0 });
-  const addStain = (stain: Stain) => {
-    stains.push(stain);
+  const addStain = (stain: Omit<Stain, "age">) => {
+    stains.push({ ...stain, age: 0 });
     if (stains.length > MAX_STAINS) stains = stains.slice(-MAX_STAINS);
   };
 
@@ -111,19 +121,22 @@ export const createEffects = (theme: Theme) => {
       }
     }
     particles = particles.filter((p) => p.age < p.life);
+    for (const s of stains) s.age += dt;
+    stains = stains.filter((s) => s.sprite || dried(s) < 1);
   };
 
   const drawStains = (ctx: CanvasRenderingContext2D, T: number, time: number) => {
     for (const s of stains) {
       const cx = (s.x + 0.5) * T;
       const cy = (s.y + 0.5) * T;
-      const size = s.size * T;
+      const fade = dried(s);
+      const size = s.size * T * (1 - fade * 0.15);
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(s.angle);
+      ctx.globalAlpha = s.sprite ? 1 - fade * (1 - SPLAT_MARK_ALPHA) : (1 - fade) * 0.85;
       if (!(s.sprite && drawSprite(ctx, theme, ["splat"], -size / 2, -size / 2, size, time))) {
         ctx.fillStyle = theme.effectColors.blood;
-        ctx.globalAlpha = 0.85;
         ctx.beginPath();
         ctx.ellipse(0, 0, size * 0.35, size * 0.26, 0, 0, Math.PI * 2);
         ctx.fill();

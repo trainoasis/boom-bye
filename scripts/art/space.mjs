@@ -24,15 +24,24 @@ svg("block.svg",
   `<path d="M20 25.5a5 5 0 0 1 7-1.5M37.5 37.5a4 4 0 0 1 5-1" stroke="#b09d89" stroke-width="1.4" fill="none"/>` +
   `<path d="M17 22q6-10 18-10" stroke="#b09d89" stroke-width="2" fill="none" stroke-linecap="round"/>`);
 
-svg("bomb.svg",
-  shadow(59, 14) +
+const MINE_RED = "#ff3b3b";
+// A light silver mine with a red glow, so it stands out on the dark deck.
+const mine = (cx, cy, r, spikeLength) =>
+  `<defs><radialGradient id="halo"><stop offset="0.45" stop-color="${MINE_RED}" stop-opacity="0.55"/><stop offset="1" stop-color="${MINE_RED}" stop-opacity="0"/></radialGradient>` +
+  `<radialGradient id="metal" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset="0.5" stop-color="#d3daf0"/><stop offset="1" stop-color="#8f9bc2"/></radialGradient></defs>` +
+  `<circle cx="${cx}" cy="${cy}" r="${r + spikeLength + 6}" fill="url(#halo)"/>` +
   [0, 45, 90, 135, 180, 225, 270, 315].map((a) => {
-    const r = (a * Math.PI) / 180;
-    return `<path d="M${(32 + 15 * Math.cos(r)).toFixed(1)} ${(36 + 15 * Math.sin(r)).toFixed(1)}L${(32 + 22 * Math.cos(r)).toFixed(1)} ${(36 + 22 * Math.sin(r)).toFixed(1)}" stroke="#5b6380" stroke-width="4" stroke-linecap="round"/>`;
+    const t = (a * Math.PI) / 180;
+    const x1 = (cx + (r - 2) * Math.cos(t)).toFixed(1), y1 = (cy + (r - 2) * Math.sin(t)).toFixed(1);
+    const x2 = (cx + (r + spikeLength) * Math.cos(t)).toFixed(1), y2 = (cy + (r + spikeLength) * Math.sin(t)).toFixed(1);
+    return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#2b3150" stroke-width="5.5" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="#e6ebf8" stroke-width="3" stroke-linecap="round"/>`;
   }).join("") +
-  `<circle cx="32" cy="36" r="17" fill="#2b3150" stroke="#151a30" stroke-width="2"/><circle cx="32" cy="36" r="11" fill="#3a4268"/>` +
-  `<circle cx="32" cy="36" r="8" fill="#ff3b3b" opacity="0.3"/><circle cx="32" cy="36" r="5" fill="#ff3b3b"/><circle cx="30.5" cy="34.5" r="1.6" fill="#fff" opacity="0.85"/>` +
-  `<path d="M22 27q4-5 10-6" stroke="#6b75a0" stroke-width="2" fill="none" stroke-linecap="round"/>`);
+  `<circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#metal)" stroke="#2b3150" stroke-width="2"/>` +
+  `<circle cx="${cx}" cy="${cy}" r="${r * 0.62}" fill="#3a4268" stroke="${MINE_RED}" stroke-width="2"/>` +
+  `<circle cx="${cx}" cy="${cy}" r="${r * 0.45}" fill="${MINE_RED}" opacity="0.45"/><circle cx="${cx}" cy="${cy}" r="${r * 0.3}" fill="${MINE_RED}"/>` +
+  `<circle cx="${cx - r * 0.1}" cy="${cy - r * 0.1}" r="${r * 0.1}" fill="#fff"/>`;
+
+svg("bomb.svg", shadow(59, 14) + mine(32, 36, 16, 6));
 
 // Lasers: a burst where the mine was, and beams along each line.
 const beam = (vertical) => {
@@ -51,12 +60,7 @@ svg("flame-v.svg", beam(true));
 const badge = (color) =>
   `<rect x="5" y="5" width="54" height="54" rx="10" fill="#141b3d" stroke="${color}" stroke-width="3"/>` +
   `<path d="M11 19v-8h8M45 11h8v8M53 45v8h-8M19 53h-8v-8" stroke="${color}" stroke-width="2" fill="none" opacity="0.7"/>`;
-svg("item-bomb.svg", badge(CYAN) +
-  [0, 60, 120, 180, 240, 300].map((a) => {
-    const r = (a * Math.PI) / 180;
-    return `<path d="M${(32 + 9 * Math.cos(r)).toFixed(1)} ${(32 + 9 * Math.sin(r)).toFixed(1)}L${(32 + 14 * Math.cos(r)).toFixed(1)} ${(32 + 14 * Math.sin(r)).toFixed(1)}" stroke="#7a84aa" stroke-width="3" stroke-linecap="round"/>`;
-  }).join("") +
-  `<circle cx="32" cy="32" r="10" fill="#2b3150" stroke="#7a84aa" stroke-width="1.5"/><circle cx="32" cy="32" r="3.5" fill="#ff3b3b"/>`);
+svg("item-bomb.svg", badge(CYAN) + mine(32, 32, 9, 4));
 svg("item-fire.svg", badge("#ff4dcf") +
   `<path d="M14 25h22q9 0 9 7t-9 7h-7l-4 10h-7l3-10h-8z" fill="#c0c8e0" stroke="#4a5680" stroke-width="1.5" stroke-linejoin="round"/>` +
   `<path d="M20 29v6M25 29v6" stroke="#4a5680" stroke-width="1.5"/>` +
