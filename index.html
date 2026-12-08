@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Boom Bye</title>
+  </head>
+  <body>
+    <main id="app">
+      <section id="menu" class="screen menu" hidden>
+        <h1 class="logo">Boom Bye</h1>
+        <form id="menu-form" class="panel menu-form">
+          <label>
+            <span>Your name</span>
+            <input id="name" maxlength="16" required autocomplete="nickname" spellcheck="false" />
+          </label>
+          <label>
+            <span>Bots</span>
+            <select id="bots">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+            </select>
+          </label>
+          <button type="submit" class="btn primary">Play vs bots</button>
+        </form>
+        <p class="muted">Move with the arrow keys or WASD. Drop a bomb with Space.</p>
+      </section>
+
+      <section id="game" class="screen game" hidden>
+        <aside class="sidebar panel">
+          <div id="hud" class="hud"></div>
+          <button id="leave" type="button" class="btn">Leave</button>
+        </aside>
+        <div class="stage">
+          <canvas id="board"></canvas>
+          <div id="overlay" class="overlay"></div>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/client/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,38 @@
+// How long a round runs before walls start filling the arena.
+export const ARENA_CLOSES_AFTER_SECONDS = 90;
+// How long the results stay on screen between rounds.
+export const ROUND_RESULTS_SECONDS = 7;
+
+export const TICK_RATE = 30;
+
+const seconds = (s: number) => Math.round(s * TICK_RATE);
+
+export const BOMB_FUSE_TICKS = seconds(2.5);
+export const FLAME_TICKS = seconds(0.5);
+export const ROUND_END_DELAY_TICKS = seconds(2);
+export const CLOSING_START_TICKS = seconds(ARENA_CLOSES_AFTER_SECONDS);
+// Once closing starts, one tile turns into a wall per interval, from the outside in.
+export const CLOSING_INTERVAL_TICKS = seconds(0.2);
+export const CLOSING_BANNER_TICKS = seconds(1.5);
+
+export const MATCH_START_COUNTDOWN_TICKS = seconds(5);
+export const NEXT_ROUND_COUNTDOWN_TICKS = seconds(3);
+export const ROUND_RESULTS_TICKS = seconds(ROUND_RESULTS_SECONDS);
+export const GO_BANNER_TICKS = seconds(0.8);
+
+export const ROUNDS_PER_MATCH = 3;
+export const POINTS_BY_PLACE = [3, 2, 1];
+export const MAX_PLAYERS = 8;
+
+export const START_BOMBS = 1;
+export const START_RANGE = 2;
+export const MAX_BOMBS = 8;
+export const MAX_RANGE = 8;
+
+// Tiles per second.
+export const BASE_SPEED = 3.5;
+export const SPEED_STEP = 0.6;
+export const MAX_SPEED_LEVEL = 4;
+
+export const BLOCK_DENSITY = 0.7;
+export const ITEM_CHANCE = 0.3;

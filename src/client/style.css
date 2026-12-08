@@ -1,0 +1,382 @@
+/* Look-and-feel knobs. A theme's own CSS file (theme.json "css") can override any of these. */
+:root {
+  --bb-bg: #141722;
+  --bb-panel: #1f2433;
+  --bb-panel-border: #30374b;
+  --bb-text: #f1f3f9;
+  --bb-muted: #9aa3b8;
+  --bb-accent: #ffb020;
+  --bb-accent-text: #1a1206;
+  --bb-danger: #e5484d;
+  --bb-gold: #f5c542;
+  --bb-silver: #c3cad6;
+  --bb-bronze: #d08a4b;
+  --bb-radius: 12px;
+  --bb-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bb-display-font: var(--bb-font);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--bb-bg);
+  color: var(--bb-text);
+  font-family: var(--bb-font);
+}
+
+#app {
+  height: 100%;
+}
+
+.screen {
+  height: 100%;
+}
+
+.panel {
+  background: var(--bb-panel);
+  border: 1px solid var(--bb-panel-border);
+  border-radius: var(--bb-radius);
+  padding: 20px;
+}
+
+.muted {
+  color: var(--bb-muted);
+}
+
+.btn {
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 18px;
+  border-radius: calc(var(--bb-radius) * 0.75);
+  border: 1px solid var(--bb-panel-border);
+  background: transparent;
+  color: var(--bb-text);
+  cursor: pointer;
+}
+
+.btn:hover {
+  border-color: var(--bb-muted);
+}
+
+.btn.primary {
+  background: var(--bb-accent);
+  border-color: var(--bb-accent);
+  color: var(--bb-accent-text);
+}
+
+.chip {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--player-color);
+  flex: none;
+}
+
+/* Menu */
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  padding: 20px;
+}
+
+.logo {
+  margin: 0;
+  font-family: var(--bb-display-font);
+  font-size: clamp(48px, 10vw, 96px);
+  letter-spacing: 0.02em;
+  color: var(--bb-accent);
+  text-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+}
+
+.menu-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(360px, 100%);
+}
+
+.menu-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.menu-form input,
+.menu-form select {
+  font: inherit;
+  padding: 10px 12px;
+  border-radius: calc(var(--bb-radius) * 0.75);
+  border: 1px solid var(--bb-panel-border);
+  background: var(--bb-bg);
+  color: var(--bb-text);
+}
+
+/* Game */
+
+.game {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 16px;
+  padding: 16px;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  overflow: auto;
+}
+
+.hud-round {
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.hud-timer {
+  font-size: 32px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0 16px;
+}
+
+.hud-timer.is-closing {
+  color: var(--bb-danger);
+}
+
+.hud-players {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hud-player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-player.is-out {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+.hud-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-points {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-powers {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  color: var(--bb-muted);
+}
+
+.hud-powers dd {
+  margin: 0;
+  color: var(--bb-text);
+  font-weight: 700;
+}
+
+.stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#board {
+  display: block;
+  border-radius: var(--bb-radius);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.overlay > * {
+  pointer-events: auto;
+}
+
+.countdown {
+  pointer-events: none;
+  font-family: var(--bb-display-font);
+  font-size: clamp(96px, 20vw, 200px);
+  font-weight: 900;
+  color: var(--bb-accent);
+  text-shadow: 0 6px 0 rgba(0, 0, 0, 0.4);
+  animation: pop 0.6s ease-out;
+}
+
+.banner {
+  pointer-events: none;
+  padding: 14px 28px;
+  border-radius: var(--bb-radius);
+  background: var(--bb-danger);
+  color: #fff;
+  font-size: clamp(20px, 3vw, 32px);
+  font-weight: 800;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+  animation: pop 0.4s ease-out;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.results,
+.final {
+  width: min(440px, 92%);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+.results h2,
+.final h2 {
+  margin: 0 0 16px;
+  text-align: center;
+}
+
+.results-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.results-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.results-list .place {
+  width: 3em;
+  font-weight: 700;
+  color: var(--bb-muted);
+}
+
+.results-list .points {
+  margin-left: auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.name-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.name-tag.is-you {
+  font-weight: 700;
+  color: var(--bb-accent);
+}
+
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: end;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.podium-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.podium-names {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  min-height: 1em;
+}
+
+.podium-block {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 8px;
+  border-radius: 8px 8px 0 0;
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--bb-accent-text);
+}
+
+.place-1 .podium-block {
+  height: 110px;
+  background: var(--bb-gold);
+}
+
+.place-2 .podium-block {
+  height: 80px;
+  background: var(--bb-silver);
+}
+
+.place-3 .podium-block {
+  height: 56px;
+  background: var(--bb-bronze);
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+@media (max-width: 760px) {
+  .game {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+  }
+}
