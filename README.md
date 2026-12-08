@@ -16,7 +16,8 @@ npm run typecheck
 npm run build      # static site in dist/
 ```
 
-Move with the arrow keys or WASD. Drop a bomb with Space.
+Move with the arrow keys or WASD. Drop a bomb with Space. Mute with M (or the button in the
+side panel).
 
 ## Rules
 
@@ -118,12 +119,11 @@ don't contact Google Fonts.
 
 ### Later ideas
 
-- **Sound.** Bomb placed, a fuse hiss that speeds up, explosions, a death wail with a splat
-  and a sob, footstep squeaks that match the waddle, power-up pickups, countdown beeps and
-  "GO", an alarm when the arena starts closing, a podium fanfare. Make the sounds in the
-  browser (Web Audio) first, and let each theme swap in its own sound files through
-  `theme.json`, the same way it does art. Add a mute button. Browsers only allow sound after
-  a click, so the Play button turns it on.
+- **More sound.** Bomb sounds are in (`src/client/sound.ts`, made with Web Audio, no files).
+  Still to do: a fuse hiss that speeds up, a death wail with a splat and a sob, footstep
+  squeaks that match the waddle, power-up pickups, countdown beeps and "GO", an alarm when
+  the arena starts closing, a podium fanfare. Later, let each theme swap in its own sound
+  files through `theme.json`, the same way it does art.
 - **Special actions.** A second action key for a power-up you can pick up, for example:
   - Kick: walk into a bomb to send it sliding until it hits something.
   - Shield: a split second where you can't die, so you can escape a blast you'd otherwise

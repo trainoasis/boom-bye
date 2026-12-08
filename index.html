@@ -33,13 +33,16 @@
           </fieldset>
           <button type="submit" class="btn primary">Play vs bots</button>
         </form>
-        <p class="muted">Move with the arrow keys or WASD. Drop a bomb with Space.</p>
+        <p class="muted">Move with the arrow keys or WASD. Drop a bomb with Space. Mute with M.</p>
       </section>
 
       <section id="game" class="screen game" hidden>
         <aside class="sidebar panel">
           <div id="hud" class="hud"></div>
-          <button id="leave" type="button" class="btn">Leave</button>
+          <div class="sidebar-actions">
+            <button id="mute" type="button" class="btn icon-btn"></button>
+            <button id="leave" type="button" class="btn">Leave</button>
+          </div>
         </aside>
         <div class="stage">
           <canvas id="board"></canvas>

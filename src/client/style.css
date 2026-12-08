@@ -203,6 +203,22 @@ body {
   overflow: auto;
 }
 
+.sidebar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.sidebar-actions #leave {
+  flex: 1;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+}
+
 .hud-round {
   font-weight: 700;
   font-size: 18px;
@@ -259,7 +275,19 @@ body {
   color: var(--bb-muted);
 }
 
+.hud-powers dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.hud-power-icon {
+  width: 24px;
+  height: 24px;
+}
+
 .hud-powers dd {
+  align-self: center;
   margin: 0;
   color: var(--bb-text);
   font-weight: 700;

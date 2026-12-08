@@ -1,7 +1,15 @@
 import { CLOSING_START_TICKS, TICK_RATE } from "../game/constants";
+import type { ItemKind, RoundPlayer } from "../game/types";
 import type { MatchView } from "./localMatch";
 import { h } from "./dom";
-import type { Theme } from "./theme";
+import { spriteUrl, type Theme } from "./theme";
+
+// Each power shows the theme's picture of the item that raises it.
+const POWERS: Array<{ item: ItemKind; label: string; value: (p: RoundPlayer) => number }> = [
+  { item: "bomb", label: "Bombs", value: (p) => p.maxBombs },
+  { item: "fire", label: "Fire", value: (p) => p.range },
+  { item: "speed", label: "Speed", value: (p) => p.speedLevel },
+];
 
 const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -46,12 +54,13 @@ export const createHud = (root: HTMLElement, theme: Theme) => {
       h(
         "dl",
         "hud-powers",
-        h("dt", "", "Bombs"),
-        h("dd", "", String(me.maxBombs)),
-        h("dt", "", "Fire"),
-        h("dd", "", String(me.range)),
-        h("dt", "", "Speed"),
-        h("dd", "", String(me.speedLevel)),
+        ...POWERS.flatMap(({ item, label, value }) => {
+          const src = spriteUrl(theme, `item.${item}`);
+          const icon = h("img", "hud-power-icon");
+          icon.alt = "";
+          if (src) icon.src = src;
+          return [h("dt", "", ...(src ? [icon] : []), label), h("dd", "", String(value(me)))];
+        }),
       ),
     );
   };

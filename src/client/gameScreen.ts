@@ -1,8 +1,10 @@
 import { createHud } from "./hud";
 import { createKeyboard } from "./input";
 import type { MatchSession } from "./localMatch";
+import { createMatchSounds } from "./matchSounds";
 import { createOverlay } from "./overlay";
 import { createRenderer } from "./render";
+import type { Sound } from "./sound";
 import type { Theme } from "./theme";
 
 interface GameScreenElements {
@@ -22,8 +24,10 @@ export const runGameScreen = (
   theme: Theme,
   elements: GameScreenElements,
   actions: GameScreenActions,
+  sound: Sound,
 ) => {
   const keyboard = createKeyboard();
+  const playSounds = createMatchSounds(sound);
   const renderer = createRenderer(elements.canvas, theme);
   const hud = createHud(elements.hud, theme);
   const overlay = createOverlay(elements.overlay, theme, actions);
@@ -36,6 +40,7 @@ export const runGameScreen = (
     renderer.draw(view, now / 1000);
     hud(view);
     overlay(view);
+    playSounds(view.match);
     frameId = requestAnimationFrame(frame);
   };
   frameId = requestAnimationFrame(frame);

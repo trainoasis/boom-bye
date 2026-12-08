@@ -1,7 +1,9 @@
 import "./style.css";
 import { byId } from "./dom";
+import { SPEAKER_OFF, SPEAKER_ON } from "./icons";
 import { runGameScreen } from "./gameScreen";
 import { createLocalMatch } from "./localMatch";
+import { createSound } from "./sound";
 import { applyThemeStyles, loadTheme } from "./theme";
 import { renderThemePicker } from "./themePicker";
 
@@ -16,6 +18,7 @@ const form = byId<HTMLFormElement>("menu-form");
 const nameInput = byId<HTMLInputElement>("name");
 const botsSelect = byId<HTMLSelectElement>("bots");
 const leaveButton = byId<HTMLButtonElement>("leave");
+const muteButton = byId<HTMLButtonElement>("mute");
 
 const main = async () => {
   const themes = await Promise.all(THEME_IDS.map(loadTheme));
@@ -30,6 +33,29 @@ const main = async () => {
     localStorage.setItem(THEME_KEY, picked.id);
     applyThemeStyles(picked);
   });
+
+  const sound = createSound();
+  const showMute = () => {
+    const muted = sound.isMuted();
+    muteButton.innerHTML = muted ? SPEAKER_OFF : SPEAKER_ON;
+    muteButton.title = muted ? "Turn sound on (M)" : "Turn sound off (M)";
+    muteButton.setAttribute("aria-label", muteButton.title);
+    muteButton.setAttribute("aria-pressed", String(muted));
+  };
+  const toggleMute = () => {
+    sound.unlock();
+    sound.setMuted(!sound.isMuted());
+    showMute();
+  };
+  muteButton.addEventListener("click", () => {
+    toggleMute();
+    // Otherwise Space, the bomb key, would press the focused button again.
+    muteButton.blur();
+  });
+  window.addEventListener("keydown", (e) => {
+    if (e.code === "KeyM" && !e.repeat && !gameScreen.hidden) toggleMute();
+  });
+  showMute();
 
   let stopGame: (() => void) | null = null;
 
@@ -46,6 +72,7 @@ const main = async () => {
 
   const startGame = (name: string, bots: number) => {
     stopGame?.();
+    sound.unlock();
     menuScreen.hidden = true;
     gameScreen.hidden = false;
     stopGame = runGameScreen(
@@ -53,6 +80,7 @@ const main = async () => {
       theme,
       { canvas: byId("board"), hud: byId("hud"), overlay: byId("overlay") },
       { playAgain: () => startGame(name, bots), menu: showMenu },
+      sound,
     );
   };
 

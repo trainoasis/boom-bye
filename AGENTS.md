@@ -19,6 +19,8 @@ levels from an existing game.
   - `render.ts` draws only through theme keys (see README "Themes"). `players.ts` draws
     players with the walk waddle (`playerPose.ts`) and the death animation. `effects.ts`
     holds the blood, tears, dust and stains. These are visual only and use `Math.random`.
+  - `sound.ts` makes the sounds with Web Audio. `matchSounds.ts` decides when to play them
+    by comparing each tick with the last one, so it will work unchanged for online games.
 - `public/themes/<id>/` holds the three themes: `slavic`, `space`, `library`.
 - `scripts/art/` generates the built-in theme art (`npm run art`).
 
