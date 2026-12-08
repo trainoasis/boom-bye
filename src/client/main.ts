@@ -2,10 +2,13 @@ import "./style.css";
 import { byId } from "./dom";
 import { runGameScreen } from "./gameScreen";
 import { createLocalMatch } from "./localMatch";
-import { loadTheme } from "./theme";
+import { applyThemeStyles, loadTheme } from "./theme";
+import { renderThemePicker } from "./themePicker";
 
 const NAME_KEY = "boom-bye:name";
 const BOTS_KEY = "boom-bye:bots";
+const THEME_KEY = "boom-bye:theme";
+const THEME_IDS = ["slavic", "space", "library"];
 
 const menuScreen = byId("menu");
 const gameScreen = byId("game");
@@ -14,11 +17,20 @@ const nameInput = byId<HTMLInputElement>("name");
 const botsSelect = byId<HTMLSelectElement>("bots");
 const leaveButton = byId<HTMLButtonElement>("leave");
 
-const themeParam = new URLSearchParams(location.search).get("theme") ?? "default";
-const themeName = /^[a-z0-9-]+$/.test(themeParam) ? themeParam : "default";
-
 const main = async () => {
-  const theme = await loadTheme(themeName);
+  const themes = await Promise.all(THEME_IDS.map(loadTheme));
+  const themeById = (id: string | null) => themes.find((t) => t.id === id);
+  let theme =
+    themeById(new URLSearchParams(location.search).get("theme")) ??
+    themeById(localStorage.getItem(THEME_KEY)) ??
+    themes[0];
+  applyThemeStyles(theme);
+  renderThemePicker(byId("themes"), themes, theme.id, (picked) => {
+    theme = picked;
+    localStorage.setItem(THEME_KEY, picked.id);
+    applyThemeStyles(picked);
+  });
+
   let stopGame: (() => void) | null = null;
 
   nameInput.value = localStorage.getItem(NAME_KEY) ?? "";

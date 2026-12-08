@@ -1,0 +1,47 @@
+{
+  "name": "Slavic village",
+  "tileSize": 48,
+  "css": "theme.css",
+  "playerColors": [
+    "#d32f2f",
+    "#1e5bb8",
+    "#2e8b3e",
+    "#e0a800",
+    "#7b3fa0",
+    "#e8711a",
+    "#12857f",
+    "#d14a8b"
+  ],
+  "effects": {
+    "blood": "#b3121b",
+    "tear": "#6ec6ff",
+    "dust": "#d8c7a3"
+  },
+  "sprites": {
+    "floor": "floor.svg",
+    "wall": "wall.svg",
+    "block": "block.svg",
+    "bomb": "bomb.svg",
+    "flame": "flame.svg",
+    "item.bomb": "item-bomb.svg",
+    "item.fire": "item-fire.svg",
+    "item.speed": "item-speed.svg",
+    "splat": "splat.svg",
+    "player.1": "player-1.svg",
+    "player.1.dead": "player-1-dead.svg",
+    "player.2": "player-2.svg",
+    "player.2.dead": "player-2-dead.svg",
+    "player.3": "player-3.svg",
+    "player.3.dead": "player-3-dead.svg",
+    "player.4": "player-4.svg",
+    "player.4.dead": "player-4-dead.svg",
+    "player.5": "player-5.svg",
+    "player.5.dead": "player-5-dead.svg",
+    "player.6": "player-6.svg",
+    "player.6.dead": "player-6-dead.svg",
+    "player.7": "player-7.svg",
+    "player.7.dead": "player-7-dead.svg",
+    "player.8": "player-8.svg",
+    "player.8.dead": "player-8-dead.svg"
+  }
+}

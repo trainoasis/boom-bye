@@ -1,12 +1,15 @@
-// A theme is a folder under public/themes/<name>/ with a theme.json. See README "Themes".
+// A theme is a folder under public/themes/<id>/ with a theme.json. See README "Themes".
 
 type SpriteSpec = string | { src: string; frames?: number; fps?: number };
+
+export type EffectKind = "blood" | "tear" | "dust";
 
 interface ThemeManifest {
   name: string;
   tileSize: number;
   css?: string;
   playerColors: string[];
+  effects?: Partial<Record<EffectKind, string>>;
   sprites: Record<string, SpriteSpec>;
 }
 
@@ -17,10 +20,20 @@ interface Sprite {
 }
 
 export interface Theme {
+  id: string;
+  name: string;
   tileSize: number;
   playerColors: string[];
+  effectColors: Record<EffectKind, string>;
+  cssHref: string | null;
   sprites: Map<string, Sprite>;
 }
+
+const DEFAULT_EFFECT_COLORS: Record<EffectKind, string> = {
+  blood: "#b3121b",
+  tear: "#6ec6ff",
+  dust: "#d8c7a3",
+};
 
 const loadImage = (src: string) =>
   new Promise<HTMLImageElement>((resolve, reject) => {
@@ -30,18 +43,11 @@ const loadImage = (src: string) =>
     image.src = src;
   });
 
-export const loadTheme = async (name: string): Promise<Theme> => {
-  const base = `${import.meta.env.BASE_URL}themes/${name}/`;
+export const loadTheme = async (id: string): Promise<Theme> => {
+  const base = `${import.meta.env.BASE_URL}themes/${id}/`;
   const response = await fetch(`${base}theme.json`);
-  if (!response.ok) throw new Error(`Theme "${name}" not found`);
+  if (!response.ok) throw new Error(`Theme "${id}" not found`);
   const manifest = (await response.json()) as ThemeManifest;
-
-  if (manifest.css) {
-    const link = document.createElement("link");
-    link.rel = "stylesheet";
-    link.href = base + manifest.css;
-    document.head.append(link);
-  }
 
   const sprites = new Map<string, Sprite>();
   await Promise.all(
@@ -55,8 +61,34 @@ export const loadTheme = async (name: string): Promise<Theme> => {
     }),
   );
 
-  return { tileSize: manifest.tileSize, playerColors: manifest.playerColors, sprites };
+  return {
+    id,
+    name: manifest.name,
+    tileSize: manifest.tileSize,
+    playerColors: manifest.playerColors,
+    effectColors: { ...DEFAULT_EFFECT_COLORS, ...manifest.effects },
+    cssHref: manifest.css ? base + manifest.css : null,
+    sprites,
+  };
 };
+
+// Swaps the page styles to this theme's CSS file, so menus restyle with the theme.
+export const applyThemeStyles = (theme: Theme) => {
+  let link = document.getElementById("theme-css") as HTMLLinkElement | null;
+  if (!theme.cssHref) {
+    link?.remove();
+    return;
+  }
+  if (!link) {
+    link = document.createElement("link");
+    link.id = "theme-css";
+    link.rel = "stylesheet";
+    document.head.append(link);
+  }
+  link.href = theme.cssHref;
+};
+
+export const spriteUrl = (theme: Theme, key: string) => theme.sprites.get(key)?.image.src ?? null;
 
 // Draws the first sprite in `keys` the theme has, so themes can be as detailed as they like
 // (e.g. "player.1.left" before "player.1"). Returns false when the theme has none of them.

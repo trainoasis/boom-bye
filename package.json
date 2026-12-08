@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "art": "node scripts/art/slavic.mjs && node scripts/art/space.mjs && node scripts/art/library.mjs"
   },
   "devDependencies": {
     "typescript": "^7.0.2",

@@ -1,0 +1,50 @@
+{
+  "name": "Space",
+  "tileSize": 48,
+  "css": "theme.css",
+  "playerColors": [
+    "#ff4d6d",
+    "#4dabff",
+    "#4dff88",
+    "#ffd84d",
+    "#b84dff",
+    "#ff9f4d",
+    "#4dfff0",
+    "#ff4dcf"
+  ],
+  "effects": {
+    "blood": "#5ed64a",
+    "tear": "#9fe8ff",
+    "dust": "#8fa0c8"
+  },
+  "sprites": {
+    "floor": "floor.svg",
+    "wall": "wall.svg",
+    "block": "block.svg",
+    "bomb": "bomb.svg",
+    "flame": "flame.svg",
+    "flame.center": "flame-center.svg",
+    "flame.h": "flame-h.svg",
+    "flame.v": "flame-v.svg",
+    "item.bomb": "item-bomb.svg",
+    "item.fire": "item-fire.svg",
+    "item.speed": "item-speed.svg",
+    "splat": "splat.svg",
+    "player.1": "player-1.svg",
+    "player.1.dead": "player-1-dead.svg",
+    "player.2": "player-2.svg",
+    "player.2.dead": "player-2-dead.svg",
+    "player.3": "player-3.svg",
+    "player.3.dead": "player-3-dead.svg",
+    "player.4": "player-4.svg",
+    "player.4.dead": "player-4-dead.svg",
+    "player.5": "player-5.svg",
+    "player.5.dead": "player-5-dead.svg",
+    "player.6": "player-6.svg",
+    "player.6.dead": "player-6-dead.svg",
+    "player.7": "player-7.svg",
+    "player.7.dead": "player-7-dead.svg",
+    "player.8": "player-8.svg",
+    "player.8.dead": "player-8-dead.svg"
+  }
+}

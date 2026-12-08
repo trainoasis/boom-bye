@@ -1,0 +1,70 @@
+/* Space theme: deep navy, neon cyan, Orbitron headings. */
+
+@font-face {
+  font-family: "Orbitron";
+  src: url("fonts/orbitron-700-latin.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --bb-bg: #070b1f;
+  --bb-panel: #11183a;
+  --bb-panel-border: #2a3a7a;
+  --bb-text: #e6f1ff;
+  --bb-muted: #8ea3c8;
+  --bb-accent: #34e1ff;
+  --bb-accent-text: #04121f;
+  --bb-danger: #ff3b6b;
+  --bb-gold: #ffd84d;
+  --bb-silver: #c5d2ea;
+  --bb-bronze: #ff9f4d;
+  --bb-radius: 6px;
+  --bb-display-font: "Orbitron", "SF Mono", Menlo, monospace;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(52, 80, 200, 0.35) 0%, transparent 60%),
+    url("stars.svg"),
+    var(--bb-bg);
+}
+
+.panel {
+  border-color: var(--bb-accent);
+  box-shadow:
+    0 0 18px rgba(52, 225, 255, 0.18),
+    inset 0 0 24px rgba(52, 225, 255, 0.08);
+}
+
+.logo {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-shadow:
+    0 0 18px rgba(52, 225, 255, 0.75),
+    0 0 2px #fff;
+}
+
+.hud-round,
+.hud-timer,
+.results h2,
+.final h2,
+.podium-block,
+.banner,
+.countdown {
+  font-family: var(--bb-display-font);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.countdown {
+  text-shadow: 0 0 28px rgba(52, 225, 255, 0.9);
+}
+
+#board {
+  border: 2px solid var(--bb-accent);
+  box-shadow: 0 0 30px rgba(52, 225, 255, 0.25);
+}

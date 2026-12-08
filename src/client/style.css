@@ -3,6 +3,7 @@
   --bb-bg: #141722;
   --bb-panel: #1f2433;
   --bb-panel-border: #30374b;
+  --bb-field-bg: var(--bb-bg);
   --bb-text: #f1f3f9;
   --bb-muted: #9aa3b8;
   --bb-accent: #ffb020;
@@ -106,7 +107,66 @@ body {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  width: min(360px, 100%);
+  width: min(460px, 100%);
+}
+
+.theme-picker {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.theme-picker legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.theme-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border: 2px solid var(--bb-panel-border);
+  border-radius: calc(var(--bb-radius) * 0.75);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.theme-option:has(input:checked) {
+  border-color: var(--bb-accent);
+  box-shadow: 0 0 0 2px var(--bb-accent);
+}
+
+.theme-option:has(input:focus-visible) {
+  outline: 2px solid var(--bb-accent);
+  outline-offset: 3px;
+}
+
+.theme-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.theme-preview {
+  display: flex;
+  gap: 2px;
+}
+
+.theme-preview img {
+  width: 32px;
+  height: 32px;
 }
 
 .menu-form label {
@@ -122,7 +182,7 @@ body {
   padding: 10px 12px;
   border-radius: calc(var(--bb-radius) * 0.75);
   border: 1px solid var(--bb-panel-border);
-  background: var(--bb-bg);
+  background: var(--bb-field-bg);
   color: var(--bb-text);
 }
 

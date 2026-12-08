@@ -1,8 +1,10 @@
 import { upcomingClosings } from "../game/closing";
-import { BOMB_FUSE_TICKS, CLOSING_INTERVAL_TICKS, TICK_RATE } from "../game/constants";
+import { BOMB_FUSE_TICKS, CLOSING_INTERVAL_TICKS } from "../game/constants";
 import { inBounds, tileIndex } from "../game/grid";
-import { Tile, type RoundPlayer, type RoundState } from "../game/types";
+import { Tile, type RoundState } from "../game/types";
+import { createEffects } from "./effects";
 import type { MatchView } from "./localMatch";
+import { createPlayerLayer } from "./players";
 import { drawSprite, type Theme } from "./theme";
 
 const FALLBACK = {
@@ -32,6 +34,10 @@ export const createRenderer = (canvas: HTMLCanvasElement, theme: Theme) => {
   const T = theme.tileSize;
   let fittedFor = "";
   let font = "system-ui, sans-serif";
+  let lastTime: number | null = null;
+  let lastRound: RoundState | null = null;
+  const effects = createEffects(theme);
+  const players = createPlayerLayer(ctx, theme, effects);
 
   const fit = (s: RoundState) => {
     const stage = canvas.parentElement;
@@ -128,50 +134,27 @@ export const createRenderer = (canvas: HTMLCanvasElement, theme: Theme) => {
     }
   };
 
-  const drawPlayer = (p: RoundPlayer, x: number, y: number, name: string, isLocal: boolean, time: number) => {
-    const slot = p.id + 1;
-    const keys = [`player.${slot}.${p.facing}`, `player.${slot}`, "player"];
-    if (!sprite(keys, x * T, y * T, T, time, p.moving)) {
-      circle(theme.playerColors[p.id] ?? "#fff", x * T + T / 2, y * T + T / 2, T * 0.38);
-    }
-    ctx.font = `700 ${T * 0.26}px ${font}`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "bottom";
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = "rgba(0, 0, 0, 0.75)";
-    ctx.fillStyle = isLocal ? "#ffe066" : "#ffffff";
-    ctx.strokeText(name, x * T + T / 2, y * T + 2);
-    ctx.fillText(name, x * T + T / 2, y * T + 2);
-  };
-
-  const drawPlayers = (view: MatchView, time: number) => {
-    const s = view.match.round;
-    const lerp = (p: RoundPlayer) => {
-      const before = view.prev?.[p.id];
-      if (!before) return { x: p.x, y: p.y };
-      return { x: before.x + (p.x - before.x) * view.alpha, y: before.y + (p.y - before.y) * view.alpha };
-    };
-    const visible = s.players.filter(
-      (p) => p.alive || (p.deathTick !== null && s.tick - p.deathTick < TICK_RATE),
-    );
-    for (const p of [...visible].sort((a, b) => a.y - b.y)) {
-      const { x, y } = lerp(p);
-      ctx.globalAlpha = p.alive ? 1 : 1 - (s.tick - (p.deathTick ?? 0)) / TICK_RATE;
-      drawPlayer(p, x, y, view.match.players[p.id].name, p.id === view.localId, time);
-    }
-    ctx.globalAlpha = 1;
-  };
-
   return {
     draw: (view: MatchView, time: number) => {
       const s = view.match.round;
       fit(s);
+      const dt = lastTime === null ? 0 : Math.min(Math.max(time - lastTime, 0), 0.1);
+      lastTime = time;
+      if (s !== lastRound) {
+        lastRound = s;
+        effects.clear();
+        players.reset();
+      }
+      effects.update(dt);
+
       ctx.clearRect(0, 0, s.width * T, s.height * T);
       drawBoard(s, time);
+      effects.drawStains(ctx, T, time);
       drawBombs(s, time);
       drawFlames(s, time);
       drawClosingWarning(s, time);
-      drawPlayers(view, time);
+      players.draw(view, dt, time, font);
+      effects.drawParticles(ctx, T);
     },
   };
 };

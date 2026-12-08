@@ -8,16 +8,19 @@ levels from an existing game.
 
 - `src/game/` holds the rules. They are pure TypeScript with no DOM, no `Math.random` and no
   clocks. The browser runs this code for bot games, and the online server will run the same
-  code later, so it must stay free of anything browser-only.
+  code later, so it must stay free of anything browser-only. (`src/client/` may use
+  `Math.random` for visual-only effects.)
   - `round.ts` steps one round: movement, bombs, blasts, deaths, the closing arena.
   - `match.ts` handles 3 rounds, the countdowns, points and final standings, and drives the bots.
   - `bot.ts` is the bot player. `movement.ts` moves players along tile centres, with a
     corner assist. `map.ts` builds maps and spawns. `closing.ts` sets the closing arena order.
 - `src/client/` holds the browser side: the menu, game loop, drawing, side panel and overlays.
   - `localMatch.ts` runs a match in the browser at a fixed 30 ticks per second.
-  - `render.ts` draws only through theme keys (see README "Themes").
-- `public/themes/default/` is the folk village theme (art, `theme.json`, `theme.css`, font).
-  `public/themes/basic/` is the first plain placeholder art, kept as a second theme.
+  - `render.ts` draws only through theme keys (see README "Themes"). `players.ts` draws
+    players with the walk waddle (`playerPose.ts`) and the death animation. `effects.ts`
+    holds the blood, tears, dust and stains. These are visual only and use `Math.random`.
+- `public/themes/<id>/` holds the three themes: `slavic`, `space`, `library`.
+- `scripts/art/` generates the built-in theme art (`npm run art`).
 
 ## Rules for changes
 

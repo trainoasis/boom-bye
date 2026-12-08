@@ -1,0 +1,72 @@
+/* Library theme: green reading room, paper panels, gold lettering in an old book face. */
+
+:root {
+  --bb-bg: #1f2b23;
+  --bb-panel: #f4ecd8;
+  --bb-panel-border: #b08d3c;
+  --bb-field-bg: #fffaf0;
+  --bb-text: #2d2216;
+  --bb-muted: #7a6a50;
+  --bb-accent: #2f6b46;
+  --bb-accent-text: #fdf8ec;
+  --bb-danger: #9b2226;
+  --bb-gold: #d4a937;
+  --bb-silver: #bfc3c9;
+  --bb-bronze: #b07040;
+  --bb-radius: 4px;
+  --bb-display-font: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+}
+
+body {
+  background-image: url("wallpaper.svg");
+  background-size: 40px 40px;
+}
+
+.panel {
+  border: 4px double var(--bb-panel-border);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
+}
+
+.logo {
+  color: var(--bb-gold);
+  font-style: italic;
+  font-weight: 700;
+  text-shadow: 2px 3px 0 #0f1712;
+}
+
+.logo::after {
+  content: "Shhh… quiet please";
+  display: block;
+  margin-top: 6px;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.2em;
+  text-align: center;
+  text-transform: uppercase;
+  color: #cdbf9e;
+  text-shadow: none;
+}
+
+.menu > .muted {
+  color: #cdbf9e;
+}
+
+.hud-round,
+.hud-timer,
+.results h2,
+.final h2,
+.podium-block,
+.banner,
+.countdown {
+  font-family: var(--bb-display-font);
+  font-style: italic;
+}
+
+.countdown {
+  color: var(--bb-gold);
+  text-shadow: 3px 4px 0 #0f1712;
+}
+
+#board {
+  border: 6px solid #4a2f18;
+}
