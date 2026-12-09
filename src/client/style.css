@@ -97,8 +97,7 @@ body {
   /* "safe" keeps the top reachable when the menu is taller than a phone screen. */
   justify-content: safe center;
   gap: 20px;
-  /* Room at the bottom for the credit line. */
-  padding: 20px 20px 44px;
+  padding: 20px 20px 10px;
 }
 
 /* A dark outline keeps the logo readable over the explosion. */
@@ -110,6 +109,12 @@ body {
     3px 3px 0 #1a1206,
     0 6px 0 #1a1206,
     0 0 30px rgba(0, 0, 0, 0.6);
+}
+
+/* The two auto margins share the spare height: the menu stays near the middle and the credit
+   line sits at the bottom. With no spare height (a phone) the credit just follows the menu. */
+#menu .logo {
+  margin-top: auto;
 }
 
 #menu > .muted {
@@ -126,11 +131,7 @@ body {
 }
 
 .menu-credit {
-  position: absolute;
-  bottom: 10px;
-  left: 0;
-  right: 0;
-  margin: 0;
+  margin: auto 0 0;
   text-align: center;
   color: var(--bb-muted);
   opacity: 0.6;
