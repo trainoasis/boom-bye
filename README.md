@@ -84,7 +84,12 @@ side panel).
   The 3-second countdown starts once at least 2 players are in and all of them are ready.
   Most votes wins the theme; a tie is settled at random.
 - The server runs the match (the same rules code as the bot game) 30 times a second and
-  sends everyone the result. Browsers only send key presses.
+  sends everyone the result. Browsers only send key presses, one numbered input per tick.
+- Your own player moves on your screen straight away: the browser replays the inputs the
+  server hasn't used yet, with the same movement rules, on top of the server's position. Other
+  players and everything else (bombs, deaths, points) show what the server says. If a browser
+  stops sending inputs for half a second (a hidden tab, a stalled connection), the server
+  stops that player.
 - **Dropped connection:** the browser reconnects by itself within a few seconds and gets its
   seat back, even mid-game. A refresh does the same. While someone is gone their player
   stands still. In the lobby a seat is kept for 20 seconds before it is freed.

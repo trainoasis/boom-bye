@@ -20,6 +20,13 @@ export const LOBBY_GRACE_MS = 20_000;
 // How long the final results show before the room goes back to the lobby.
 export const PODIUM_MS = 15_000;
 export const EMPTY_ROOM_MS = 60_000;
+// A player's inputs wait in a short queue and one is used per tick. If more than this many are
+// waiting (a burst after a network hiccup), two are used in one tick until it catches up.
+const MAX_INPUTS_BEHIND = 2;
+const MAX_QUEUED_INPUTS = 30;
+// Browsers send an input every tick. If none arrive for this long (a hidden tab, a stalled
+// connection), the player stops rather than walking on into whatever is ahead.
+const INPUT_TIMEOUT_TICKS = Math.round(TICK_RATE / 2);
 
 // One player's connection. `droppable` messages may be skipped for a slow connection,
 // because the next game state replaces them anyway.
@@ -38,9 +45,22 @@ interface Seat {
   leftAt: number | null;
   // This seat's player id in the running match, or null if it is waiting for the next one.
   matchId: number | null;
+  queue: QueuedInput[];
+  // Direction of the last input used; it carries on while no newer input has arrived.
+  dir: Dir | null;
+  lastSeq: number;
+  // Seq of the last input used, sent back so the browser knows which inputs still count.
+  ack: number;
+  ticksWithoutInput: number;
+}
+
+interface QueuedInput {
+  seq: number;
   dir: Dir | null;
   bomb: boolean;
 }
+
+const freshInput = () => ({ queue: [] as QueuedInput[], dir: null, lastSeq: -1, ack: -1, ticksWithoutInput: 0 });
 
 export interface Room {
   code: string;
@@ -79,7 +99,8 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
 
   const broadcastState = () => {
     if (!match) return;
-    const text = JSON.stringify({ type: "state", snapshot: encodeSnapshot(match) } satisfies ServerMessage);
+    const acks = match.players.map((p) => seats.find((s) => s.matchId === p.id)?.ack ?? -1);
+    const text = JSON.stringify({ type: "state", snapshot: encodeSnapshot(match, acks) } satisfies ServerMessage);
     for (const s of seats) if (s.matchId !== null) s.conn?.send(text, true);
   };
 
@@ -100,7 +121,7 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
     if (match || seats.length < MIN_PLAYERS) return;
     if (!seats.every((s) => s.conn !== null && s.ready)) return;
     theme = pickTheme();
-    seats.forEach((s, i) => Object.assign(s, { matchId: i, dir: null, bomb: false }));
+    seats.forEach((s, i) => Object.assign(s, { matchId: i, ...freshInput() }));
     match = createMatch(
       seats.map((s, i) => ({ id: i, name: s.name, isBot: false })),
       Math.floor(random() * 2 ** 31),
@@ -115,7 +136,7 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
   const backToLobby = (at: number) => {
     match = null;
     for (const s of seats) {
-      Object.assign(s, { ready: false, matchId: null, dir: null, bomb: false });
+      Object.assign(s, { ready: false, matchId: null, ...freshInput() });
       if (!s.conn) s.leftAt ??= at;
     }
     broadcastLobby();
@@ -126,8 +147,19 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
     const inputs: PlayerInput[] = [];
     for (const s of seats) {
       if (s.matchId === null) continue;
-      inputs[s.matchId] = { dir: s.dir, bomb: s.bomb };
-      s.bomb = false;
+      let next = s.queue.shift();
+      if (next && s.queue.length > MAX_INPUTS_BEHIND) {
+        const later = s.queue.shift();
+        if (later) next = { ...later, bomb: next.bomb || later.bomb };
+      }
+      if (next) {
+        s.dir = next.dir;
+        s.ack = next.seq;
+        s.ticksWithoutInput = 0;
+      } else if (++s.ticksWithoutInput > INPUT_TIMEOUT_TICKS) {
+        s.dir = null;
+      }
+      inputs[s.matchId] = { dir: s.dir, bomb: next?.bomb ?? false };
     }
     stepMatch(match, inputs);
   };
@@ -142,7 +174,8 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
           send(existing.conn, { type: "error", code: "replaced" });
           existing.conn.close();
         }
-        Object.assign(existing, { conn, leftAt: null });
+        // A new connection numbers its inputs from 0 again.
+        Object.assign(existing, { conn, leftAt: null, ...freshInput() });
         send(conn, { type: "welcome", room: code, seatId: existing.id, token: existing.token });
         sendStart(existing);
         broadcastLobby();
@@ -161,8 +194,7 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
         conn,
         leftAt: null,
         matchId: null,
-        dir: null,
-        bomb: false,
+        ...freshInput(),
       };
       seats.push(seat);
       send(conn, { type: "welcome", room: code, seatId: seat.id, token: seat.token });
@@ -184,19 +216,23 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
           seat.vote = msg.theme;
           broadcastLobby();
           return;
-        case "dir":
-          if (match && seat.matchId !== null) seat.dir = msg.dir;
+        case "input": {
+          if (!match || seat.matchId === null || msg.seq <= seat.lastSeq) return;
+          seat.lastSeq = msg.seq;
+          seat.queue.push({ seq: msg.seq, dir: msg.dir, bomb: msg.bomb });
+          if (seat.queue.length > MAX_QUEUED_INPUTS) {
+            const dropped = seat.queue.shift();
+            if (dropped?.bomb) seat.queue[0].bomb = true;
+          }
           return;
-        case "bomb":
-          if (match && seat.matchId !== null) seat.bomb = true;
-          return;
+        }
         case "ping":
           send(conn, { type: "pong" });
           return;
         case "leave":
           // A lobby seat is freed straight away; a player in a running game stays (standing
           // still) so the match can carry on.
-          if (match && seat.matchId !== null) Object.assign(seat, { conn: null, leftAt: at, dir: null, bomb: false });
+          if (match && seat.matchId !== null) Object.assign(seat, { conn: null, leftAt: at, queue: [], dir: null });
           else seats = seats.filter((s) => s !== seat);
           broadcastLobby();
           tryStart(at);
@@ -210,7 +246,7 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
     disconnect: (conn, at) => {
       const seat = seats.find((s) => s.conn === conn);
       if (!seat) return;
-      Object.assign(seat, { conn: null, leftAt: at, dir: null, bomb: false });
+      Object.assign(seat, { conn: null, leftAt: at, queue: [], dir: null });
       if (!match) seat.ready = false;
       broadcastLobby();
     },

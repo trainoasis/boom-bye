@@ -13,7 +13,10 @@ describe("parseClientMessage", () => {
     ["unknown type", JSON.stringify({ type: "teleport" })],
     ["bad room code", JSON.stringify({ type: "join", room: "../../x", name: "Ana", token: null })],
     ["empty name", JSON.stringify({ type: "create", name: "   " })],
-    ["bad direction", JSON.stringify({ type: "dir", dir: "diagonal" })],
+    ["bad direction", JSON.stringify({ type: "input", seq: 1, dir: "diagonal", bomb: false })],
+    ["input without a whole-number seq", JSON.stringify({ type: "input", seq: 1.5, dir: null, bomb: false })],
+    ["input with a negative seq", JSON.stringify({ type: "input", seq: -1, dir: null, bomb: false })],
+    ["input without a bomb flag", JSON.stringify({ type: "input", seq: 1, dir: "up" })],
     ["ready that isn't true or false", JSON.stringify({ type: "ready", ready: "yes" })],
   ])("drops %s", (_, raw) => {
     expect(parseClientMessage(raw)).toBeNull();

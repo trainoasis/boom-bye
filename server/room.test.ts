@@ -113,17 +113,63 @@ describe("room", () => {
     expect(again.all("state").length).toBeGreaterThan(0);
   });
 
-  it("moves a player who sends a direction, and drops a bomb on request", () => {
+  it("uses one input per tick, in order, and reports which one it used", () => {
     const { room, a } = twoReady();
     let t = run(room, 0, (COUNTDOWN_TICKS + 1) * STEP);
     const start = lastSnapshot(a).round.players[0];
-    room.handle(a.conn, { type: "dir", dir: "right" }, t);
-    t = run(room, t, 200);
+    for (let seq = 0; seq < 6; seq++) {
+      room.handle(a.conn, { type: "input", seq, dir: "right", bomb: false }, t);
+      t = run(room, t, STEP);
+      expect(lastSnapshot(a).acks[0]).toBe(seq);
+    }
     expect(lastSnapshot(a).round.players[0].x).toBeGreaterThan(start.x);
-    room.handle(a.conn, { type: "dir", dir: null }, t);
-    room.handle(a.conn, { type: "bomb" }, t);
+    room.handle(a.conn, { type: "input", seq: 6, dir: null, bomb: true }, t);
     run(room, t, STEP * 2);
     expect(lastSnapshot(a).round.bombs).toHaveLength(1);
+  });
+
+  it("ignores an input it has already seen", () => {
+    const { room, a } = twoReady();
+    const t = run(room, 0, (COUNTDOWN_TICKS + 1) * STEP);
+    room.handle(a.conn, { type: "input", seq: 3, dir: "right", bomb: false }, t);
+    room.handle(a.conn, { type: "input", seq: 2, dir: "left", bomb: true }, t);
+    run(room, t, STEP * 3);
+    expect(lastSnapshot(a).acks[0]).toBe(3);
+    expect(lastSnapshot(a).round.bombs).toHaveLength(0);
+  });
+
+  it("catches up on a pile of inputs without losing a bomb press", () => {
+    const { room, a } = twoReady();
+    let t = run(room, 0, (COUNTDOWN_TICKS + 1) * STEP);
+    room.handle(a.conn, { type: "input", seq: 0, dir: null, bomb: true }, t);
+    for (let seq = 1; seq < 10; seq++) room.handle(a.conn, { type: "input", seq, dir: null, bomb: false }, t);
+    t = run(room, t, STEP * 6);
+    expect(lastSnapshot(a).acks[0]).toBe(9);
+    expect(lastSnapshot(a).round.bombs).toHaveLength(1);
+  });
+
+  it("stops a player whose inputs stop arriving", () => {
+    const { room, a } = twoReady();
+    let t = run(room, 0, (COUNTDOWN_TICKS + 1) * STEP);
+    room.handle(a.conn, { type: "input", seq: 0, dir: "right", bomb: false }, t);
+    t = run(room, t, 1000);
+    const x = lastSnapshot(a).round.players[0].x;
+    run(room, t, 1000);
+    expect(lastSnapshot(a).round.players[0].x).toBe(x);
+  });
+
+  it("starts counting inputs again when a player reconnects", () => {
+    const { room, b } = twoReady();
+    let t = run(room, 0, (COUNTDOWN_TICKS + 1) * STEP);
+    room.handle(b.conn, { type: "input", seq: 50, dir: null, bomb: false }, t);
+    t = run(room, t, STEP);
+    room.disconnect(b.conn, t);
+    const again = fakeConn();
+    room.join(again.conn, "Bor", b.last("welcome")?.token ?? null, null, t);
+    room.handle(again.conn, { type: "input", seq: 0, dir: null, bomb: true }, t);
+    run(room, t, STEP * 2);
+    expect(lastSnapshot(again).acks[1]).toBe(0);
+    expect(lastSnapshot(again).round.bombs).toHaveLength(1);
   });
 
   it("keeps someone who joins mid-game waiting for the next one", () => {

@@ -14,14 +14,16 @@ export const MAX_NAME_LENGTH = 16;
 export const ROOM_CODE_LENGTH = 6;
 const ROOM_CODE = /^[a-z0-9]{6}$/;
 const TOKEN = /^[a-f0-9]{32}$/;
+const MAX_SEQ = 2 ** 31 - 1;
 
 export type ClientMessage =
   | { type: "create"; name: string; vote: ThemeId | null }
   | { type: "join"; room: string; name: string; token: string | null; vote: ThemeId | null }
   | { type: "ready"; ready: boolean }
   | { type: "vote"; theme: ThemeId }
-  | { type: "dir"; dir: Dir | null }
-  | { type: "bomb" }
+  // Sent once per game tick while playing. `seq` counts up, so the server can say which
+  // inputs it has used (see Snapshot.acks).
+  | { type: "input"; seq: number; dir: Dir | null; bomb: boolean }
   | { type: "leave" }
   | { type: "ping" };
 
@@ -83,11 +85,13 @@ export const parseClientMessage = (raw: string): ClientMessage | null => {
       return typeof data.ready === "boolean" ? { type: "ready", ready: data.ready } : null;
     case "vote":
       return isThemeId(data.theme) ? { type: "vote", theme: data.theme } : null;
-    case "dir":
-      if (data.dir === null) return { type: "dir", dir: null };
-      return (DIRS as readonly unknown[]).includes(data.dir) ? { type: "dir", dir: data.dir as Dir } : null;
-    case "bomb":
-      return { type: "bomb" };
+    case "input": {
+      const { seq, dir, bomb } = data;
+      if (typeof seq !== "number" || !Number.isInteger(seq) || seq < 0 || seq > MAX_SEQ) return null;
+      if (typeof bomb !== "boolean") return null;
+      if (dir !== null && !(DIRS as readonly unknown[]).includes(dir)) return null;
+      return { type: "input", seq, dir: dir as Dir | null, bomb };
+    }
     case "leave":
       return { type: "leave" };
     case "ping":
@@ -102,7 +106,7 @@ export const isRoomCode = (v: string) => ROOM_CODE.test(v);
 // --- Snapshots: everything a browser needs to draw one tick, and nothing it shouldn't see
 // (items still hidden under blocks, the random seed, bot memory).
 
-type BombSnapshot = [x: number, y: number, ownerId: number, range: number, fuse: number];
+type BombSnapshot = [x: number, y: number, ownerId: number, range: number, fuse: number, passThrough: number[]];
 
 export interface Snapshot {
   phase: MatchPhase;
@@ -112,6 +116,8 @@ export interface Snapshot {
   scores: number[];
   lastRound: Standing[] | null;
   standings: Standing[] | null;
+  // Per player: the seq of the last input the server has used (-1 for none yet).
+  acks: number[];
   round: {
     width: number;
     height: number;
@@ -131,9 +137,8 @@ export interface Snapshot {
 
 const ITEM_CODES: Record<ItemKind, string> = { bomb: "b", fire: "f", speed: "s" };
 const ITEM_FROM_CODE: Record<string, ItemKind> = { b: "bomb", f: "fire", s: "speed" };
-const round3 = (v: number) => Math.round(v * 1000) / 1000;
 
-export const encodeSnapshot = (m: MatchState): Snapshot => {
+export const encodeSnapshot = (m: MatchState, acks: number[] = []): Snapshot => {
   const r = m.round;
   const flames: number[] = [];
   r.flames.forEach((ticks, cell) => {
@@ -147,6 +152,7 @@ export const encodeSnapshot = (m: MatchState): Snapshot => {
     scores: m.scores,
     lastRound: m.lastRound,
     standings: m.standings,
+    acks,
     round: {
       width: r.width,
       height: r.height,
@@ -157,8 +163,10 @@ export const encodeSnapshot = (m: MatchState): Snapshot => {
       tiles: r.tiles.join(""),
       items: r.items.map((item) => (item ? ITEM_CODES[item] : ".")).join(""),
       flames,
-      bombs: r.bombs.map((b) => [b.x, b.y, b.ownerId, b.range, b.fuse]),
-      players: r.players.map((p) => ({ ...p, x: round3(p.x), y: round3(p.y) })),
+      bombs: r.bombs.map((b) => [b.x, b.y, b.ownerId, b.range, b.fuse, b.passThrough]),
+      // Exact positions: browsers replay their own movement from them, and rounding would make
+      // that replay drift from the server.
+      players: r.players.map((p) => ({ ...p })),
     },
   };
 };
@@ -198,7 +206,7 @@ export const applySnapshot = (target: MatchState | null, snap: Snapshot, players
     tiles: [...s.tiles].map((c) => Number(c) as Tile),
     items: [...s.items].map((c) => ITEM_FROM_CODE[c] ?? null),
     flames,
-    bombs: s.bombs.map(([x, y, ownerId, range, fuse]): Bomb => ({ x, y, ownerId, range, fuse, passThrough: [] })),
+    bombs: s.bombs.map(([x, y, ownerId, range, fuse, passThrough]): Bomb => ({ x, y, ownerId, range, fuse, passThrough })),
     players: s.players,
   });
 
