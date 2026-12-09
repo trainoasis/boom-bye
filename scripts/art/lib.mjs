@@ -23,6 +23,7 @@ export const themeWriter = (id) => {
       "item.bomb": "item-bomb.svg",
       "item.fire": "item-fire.svg",
       "item.speed": "item-speed.svg",
+      "item.kick": "item-kick.svg",
       splat: "splat.svg",
       ...extra,
     };

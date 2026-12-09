@@ -1,17 +1,5 @@
-import type { Dir, PlayerInput } from "../game/types.ts";
-
-const KEY_DIRS: Record<string, Dir> = {
-  ArrowUp: "up",
-  KeyW: "up",
-  ArrowDown: "down",
-  KeyS: "down",
-  ArrowLeft: "left",
-  KeyA: "left",
-  ArrowRight: "right",
-  KeyD: "right",
-};
-
-const BOMB_KEYS = new Set(["Space"]);
+import type { PlayerInput } from "../game/types.ts";
+import { ACTION_KEYS, BOMB_KEYS, DIR_KEYS } from "./constants.ts";
 
 export interface Keyboard {
   read: () => PlayerInput;
@@ -22,15 +10,19 @@ export interface Keyboard {
 export const createKeyboard = (): Keyboard => {
   const held: string[] = [];
   let bombQueued = false;
+  let actionQueued = false;
 
   const onDown = (e: KeyboardEvent) => {
     if (e.target instanceof HTMLInputElement) return;
-    if (KEY_DIRS[e.code]) {
+    if (DIR_KEYS[e.code]) {
       e.preventDefault();
       if (!held.includes(e.code)) held.push(e.code);
-    } else if (BOMB_KEYS.has(e.code)) {
+    } else if (BOMB_KEYS.includes(e.code)) {
       e.preventDefault();
       if (!e.repeat) bombQueued = true;
+    } else if (ACTION_KEYS.includes(e.code)) {
+      e.preventDefault();
+      if (!e.repeat) actionQueued = true;
     }
   };
   const onUp = (e: KeyboardEvent) => {
@@ -53,8 +45,9 @@ export const createKeyboard = (): Keyboard => {
   return {
     read: () => {
       const code = held.at(-1);
-      const input = { dir: code ? KEY_DIRS[code] : null, bomb: bombQueued };
+      const input = { dir: code ? DIR_KEYS[code] : null, bomb: bombQueued, action: actionQueued };
       bombQueued = false;
+      actionQueued = false;
       return input;
     },
     dispose: () => {

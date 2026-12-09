@@ -70,6 +70,12 @@ svg("item-speed.svg", badge("#4dff88") +
   `<path d="M32 11q8 8 8 21v8h-16v-8q0-13 8-21z" fill="#e6ebf5" stroke="#4a5680" stroke-width="1.5"/>` +
   `<circle cx="32" cy="26" r="3.5" fill="${CYAN}" stroke="#4a5680"/>` +
   `<path d="M24 33l-6 9h6zM40 33l6 9h-6z" fill="#ff4d6d"/><path d="M27 40q5 13 5 13q0 0 5-13z" fill="#ffd84d"/></g>`);
+// Kick: a moon boot sending a mine off with a streak behind it.
+svg("item-kick.svg", badge("#ffa94d") +
+  `<g transform="translate(45 20) scale(0.55) translate(-32 -32)">${mine(32, 32, 9, 4)}</g>` +
+  `<path d="M26 17h8M24 23h9" stroke="#ffa94d" stroke-width="2" stroke-linecap="round" opacity="0.8"/>` +
+  `<path d="M14 26h14v11q10 0 14 5q3 4 0 8H14z" fill="#e6ebf5" stroke="#4a5680" stroke-width="1.8" stroke-linejoin="round"/>` +
+  `<path d="M14 44h28" stroke="#4a5680" stroke-width="1.5"/><path d="M14 30h14M14 34h14" stroke="#ffa94d" stroke-width="2"/>`);
 
 svg("splat.svg", splatSvg("#5ed64a", "#c6ff9e"));
 

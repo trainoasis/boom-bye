@@ -46,7 +46,7 @@ describe("closing arena", () => {
   it("turns the first cell into a wall, removing a bomb and killing a player on it", () => {
     const s = roundFromAscii(["#######", "#.....#", "#.#.#.#", "#.....#", "#######"], [{ x: 1, y: 1 }, { x: 5, y: 3 }]);
     s.tick = s.closingStartTick - 1;
-    s.bombs.push({ x: 1, y: 1, ownerId: 1, range: 2, fuse: 50, passThrough: [] });
+    s.bombs.push({ x: 1, y: 1, ownerId: 1, range: 2, fuse: 50, passThrough: [], slide: null, slideTicks: 0, kickTick: null });
     stepRound(s, []);
     expect(s.tiles[tileIndex(s, 1, 1)]).toBe(Tile.Wall);
     expect(s.bombs).toHaveLength(0);

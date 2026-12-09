@@ -44,11 +44,11 @@ describe("movePlayer", () => {
   it("lets a player walk off their own bomb but not back onto it", () => {
     const s = roundFromAscii(OPEN, [{ x: 1, y: 1 }]);
     const p = s.players[0];
-    stepRound(s, [{ dir: null, bomb: true }]);
+    stepRound(s, [{ dir: null, bomb: true, action: false }]);
     expect(s.bombs).toHaveLength(1);
-    for (let i = 0; i < 20; i++) stepRound(s, [{ dir: "right", bomb: false }]);
+    for (let i = 0; i < 20; i++) stepRound(s, [{ dir: "right", bomb: false, action: false }]);
     expect(p.x).toBeGreaterThan(2);
-    for (let i = 0; i < 20; i++) stepRound(s, [{ dir: "left", bomb: false }]);
+    for (let i = 0; i < 20; i++) stepRound(s, [{ dir: "left", bomb: false, action: false }]);
     expect(p.x).toBe(2);
   });
 });

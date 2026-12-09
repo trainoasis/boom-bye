@@ -1,21 +1,13 @@
 // Messages between the browser and the game server, sent as JSON over a WebSocket.
 // The server runs the match; browsers only send what their player wants to do.
 
-import { MAX_PLAYERS } from "../game/constants.ts";
 import type { MatchPhase, MatchPlayer, MatchState, Standing } from "../game/match.ts";
 import { DIRS, type Bomb, type Dir, type ItemKind, type RoundPlayer, type RoundState, type Tile } from "../game/types.ts";
+import { MAX_CHAT_LENGTH, MAX_NAME_LENGTH } from "./constants.ts";
 
 export const THEME_IDS = ["slavic", "space", "library"] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 
-export const MIN_PLAYERS = 2;
-// With bots switched on, bots join until the match has this many players.
-export const FILL_WITH_BOTS_TO = 4;
-export const MAX_SEATS = MAX_PLAYERS;
-export const MAX_NAME_LENGTH = 16;
-export const MAX_CHAT_LENGTH = 120;
-// Each player may send one chat message per this long.
-export const CHAT_COOLDOWN_MS = 1000;
 export const ROOM_CODE_LENGTH = 6;
 const ROOM_CODE = /^[a-z0-9]{6}$/;
 const TOKEN = /^[a-f0-9]{32}$/;
@@ -29,7 +21,7 @@ export type ClientMessage =
   | { type: "bots"; on: boolean }
   // Sent once per game tick while playing. `seq` counts up, so the server can say which
   // inputs it has used (see Snapshot.acks).
-  | { type: "input"; seq: number; dir: Dir | null; bomb: boolean }
+  | { type: "input"; seq: number; dir: Dir | null; bomb: boolean; action: boolean }
   | { type: "chat"; text: string }
   | { type: "leave" }
   | { type: "ping" };
@@ -106,11 +98,13 @@ export const parseClientMessage = (raw: string): ClientMessage | null => {
     case "bots":
       return typeof data.on === "boolean" ? { type: "bots", on: data.on } : null;
     case "input": {
-      const { seq, dir, bomb } = data;
+      const { seq, dir, bomb, action } = data;
       if (typeof seq !== "number" || !Number.isInteger(seq) || seq < 0 || seq > MAX_SEQ) return null;
       if (typeof bomb !== "boolean") return null;
+      // Browsers still running the page from before the action key send no `action`.
+      if (action !== undefined && typeof action !== "boolean") return null;
       if (dir !== null && !(DIRS as readonly unknown[]).includes(dir)) return null;
-      return { type: "input", seq, dir: dir as Dir | null, bomb };
+      return { type: "input", seq, dir: dir as Dir | null, bomb, action: action ?? false };
     }
     case "chat": {
       const text = cleanChat(data.text);
@@ -130,7 +124,17 @@ export const isRoomCode = (v: string) => ROOM_CODE.test(v);
 // --- Snapshots: everything a browser needs to draw one tick, and nothing it shouldn't see
 // (items still hidden under blocks, the random seed, bot memory).
 
-type BombSnapshot = [x: number, y: number, ownerId: number, range: number, fuse: number, passThrough: number[]];
+type BombSnapshot = [
+  x: number,
+  y: number,
+  ownerId: number,
+  range: number,
+  fuse: number,
+  passThrough: number[],
+  slide: Dir | null,
+  slideTicks: number,
+  kickTick: number | null,
+];
 
 export interface Snapshot {
   phase: MatchPhase;
@@ -159,8 +163,10 @@ export interface Snapshot {
   };
 }
 
-const ITEM_CODES: Record<ItemKind, string> = { bomb: "b", fire: "f", speed: "s" };
-const ITEM_FROM_CODE: Record<string, ItemKind> = { b: "bomb", f: "fire", s: "speed" };
+const ITEM_CODES: Record<ItemKind, string> = { bomb: "b", fire: "f", speed: "s", kick: "k" };
+const ITEM_FROM_CODE = Object.fromEntries(
+  Object.entries(ITEM_CODES).map(([kind, code]) => [code, kind as ItemKind]),
+) as Record<string, ItemKind>;
 
 export const encodeSnapshot = (m: MatchState, acks: number[] = []): Snapshot => {
   const r = m.round;
@@ -187,7 +193,7 @@ export const encodeSnapshot = (m: MatchState, acks: number[] = []): Snapshot => 
       tiles: r.tiles.join(""),
       items: r.items.map((item) => (item ? ITEM_CODES[item] : ".")).join(""),
       flames,
-      bombs: r.bombs.map((b) => [b.x, b.y, b.ownerId, b.range, b.fuse, b.passThrough]),
+      bombs: r.bombs.map((b) => [b.x, b.y, b.ownerId, b.range, b.fuse, b.passThrough, b.slide, b.slideTicks, b.kickTick]),
       // Exact positions: browsers replay their own movement from them, and rounding would make
       // that replay drift from the server.
       players: r.players.map((p) => ({ ...p })),
@@ -230,7 +236,19 @@ export const applySnapshot = (target: MatchState | null, snap: Snapshot, players
     tiles: [...s.tiles].map((c) => Number(c) as Tile),
     items: [...s.items].map((c) => ITEM_FROM_CODE[c] ?? null),
     flames,
-    bombs: s.bombs.map(([x, y, ownerId, range, fuse, passThrough]): Bomb => ({ x, y, ownerId, range, fuse, passThrough })),
+    bombs: s.bombs.map(
+      ([x, y, ownerId, range, fuse, passThrough, slide, slideTicks, kickTick]): Bomb => ({
+        x,
+        y,
+        ownerId,
+        range,
+        fuse,
+        passThrough,
+        slide,
+        slideTicks,
+        kickTick,
+      }),
+    ),
     players: s.players,
   });
 

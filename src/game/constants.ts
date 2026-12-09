@@ -1,3 +1,5 @@
+import type { SpecialKind } from "./types.ts";
+
 // How long a round runs before walls start filling the arena. More players means a shorter
 // wait: from the 2-player time down to the 8-player time, in equal steps.
 export const ARENA_CLOSES_AFTER_SECONDS_2_PLAYERS = 90;
@@ -42,5 +44,32 @@ export const BASE_SPEED = 3.5;
 export const SPEED_STEP = 0.6;
 export const MAX_SPEED_LEVEL = 4;
 
+// Specials: this many are hidden under blocks on every map, and how they are split between
+// the kinds. Kicked bombs slide this fast.
+export const SPECIALS_PER_MAP = 1;
+export const SPECIAL_SHARES: Record<SpecialKind, number> = { kick: 1 };
+export const KICK_TILES_PER_SECOND = 10;
+export const KICK_TICKS_PER_TILE = Math.max(1, Math.round(TICK_RATE / KICK_TILES_PER_SECOND));
+
+// Up to this many players play on the small map; more get the large one.
+export const SMALL_MAP_MAX_PLAYERS = 4;
+export const SMALL_MAP = { width: 15, height: 13 };
+export const LARGE_MAP = { width: 19, height: 15 };
+
 export const BLOCK_DENSITY = 0.7;
+// Share of blocks that hide an item.
 export const ITEM_CHANCE = 0.3;
+// How the hidden items are split between the kinds. The shares add up to 1.
+export const ITEM_SHARES = { bomb: 0.4, fire: 0.4, speed: 0.2 } as const;
+
+// Bots keep this many ticks between themselves and a blast.
+export const BOT_SAFETY_TICKS = 4;
+// Bots watch for the closing arena this far ahead.
+export const BOT_CLOSING_LOOKAHEAD_TICKS = BOMB_FUSE_TICKS;
+// Bots walk to an item only if it is at most this many tiles away.
+export const BOT_ITEM_SEARCH_STEPS = 8;
+// How many of the nearest cells a bot checks as a place to drop a bomb.
+export const BOT_BOMB_SPOT_CANDIDATES = 30;
+// How much a bot wants a bomb spot: per block it would break and per enemy it would hit.
+export const BOT_BLOCK_VALUE = 1;
+export const BOT_ENEMY_VALUE = 3;

@@ -13,6 +13,7 @@ import { closingCellAt } from "./closing.ts";
 import { blastCells, bombAt, cellPoint, playerCell, playerTile, tileIndex } from "./grid.ts";
 import { generateMap } from "./map.ts";
 import { movePlayer, speedPerTick } from "./movement.ts";
+import { isSpecial, slideBombs, useSpecial } from "./specials.ts";
 import {
   Tile,
   type Bomb,
@@ -47,6 +48,7 @@ export const createRound = (playerCount: number, seed: number): RoundState => {
       maxBombs: START_BOMBS,
       range: START_RANGE,
       speedLevel: 0,
+      special: null,
     })),
     tick: 0,
     closingStartTick: closingStartTicks(playerCount),
@@ -64,6 +66,7 @@ const overlaps = (p: Point, x: number, y: number) =>
   Math.abs(p.x - x) < 1 && Math.abs(p.y - y) < 1;
 
 const applyItem = (p: RoundPlayer, kind: ItemKind) => {
+  if (isSpecial(kind)) p.special = kind;
   if (kind === "bomb") p.maxBombs = Math.min(p.maxBombs + 1, MAX_BOMBS);
   if (kind === "fire") p.range = Math.min(p.range + 1, MAX_RANGE);
   if (kind === "speed") p.speedLevel = Math.min(p.speedLevel + 1, MAX_SPEED_LEVEL);
@@ -79,6 +82,9 @@ const placeBomb = (s: RoundState, p: RoundPlayer) => {
     range: p.range,
     fuse: BOMB_FUSE_TICKS,
     passThrough: s.players.filter((o) => o.alive && overlaps(o, x, y)).map((o) => o.id),
+    slide: null,
+    slideTicks: 0,
+    kickTick: null,
   });
 };
 
@@ -144,7 +150,9 @@ export const stepRound = (s: RoundState, inputs: ReadonlyArray<PlayerInput | und
     }
     const cell = playerCell(s, p);
     const item = s.items[cell];
-    if (item) {
+    // Bots can't use specials, so they leave them on the floor for the players.
+    // (`s.bots` has an entry for every bot once it has had its first input.)
+    if (item && !(isSpecial(item) && p.id in s.bots)) {
       applyItem(p, item);
       s.items[cell] = null;
     }
@@ -153,6 +161,10 @@ export const stepRound = (s: RoundState, inputs: ReadonlyArray<PlayerInput | und
   for (const p of s.players) {
     if (p.alive && inputs[p.id]?.bomb) placeBomb(s, p);
   }
+  for (const p of s.players) {
+    if (p.alive && inputs[p.id]?.action) useSpecial(s, p);
+  }
+  slideBombs(s);
 
   for (const b of s.bombs) {
     b.passThrough = b.passThrough.filter((id) => {

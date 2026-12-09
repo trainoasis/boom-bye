@@ -74,6 +74,13 @@ svg("item-speed.svg", card("#e94b3c") +
   `<path d="M13 42q0-13 8-15l6 6q8 2 14 2q13 0 15 9v3H13z" fill="#e94b3c" stroke="#7a2a20" stroke-width="1.5" stroke-linejoin="round"/>` +
   `<rect x="12" y="44" width="45" height="5" rx="2.5" fill="#fff" stroke="#999"/>` +
   `<path d="M25 33l4-3M29 35l4-3M33 37l4-3" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>`);
+// Kick: a slipper sending an ink bottle sliding off the page.
+svg("item-kick.svg", card("#2e9e5b") +
+  inkBottle(0.42, 32, 2) +
+  `<path d="M30 16h6M28 22h8M30 28h5" stroke="${BROWN}" stroke-width="1.8" stroke-linecap="round"/>` +
+  `<path d="M12 22h12v12l12 3q8 2 8 8v3H12z" fill="#2e9e5b" stroke="#1d5e38" stroke-width="1.8" stroke-linejoin="round"/>` +
+  `<rect x="11" y="47" width="35" height="5" rx="2.5" fill="#fff" stroke="#999"/>` +
+  `<path d="M24 37l3-3M28 38l3-3" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M12 26h12" stroke="#1d5e38" stroke-width="1.5"/>`);
 
 svg("splat.svg", splatSvg("#b3121b", "#ff6b6b"));
 

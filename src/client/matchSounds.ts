@@ -1,19 +1,15 @@
 import { tileIndex } from "../game/grid.ts";
 import type { MatchState } from "../game/match.ts";
 import type { Point, RoundState } from "../game/types.ts";
+import { FIRST_STEP_PRIMED, MAX_WAILS, PAN_WIDTH, STEP_TILES } from "./constants.ts";
 import type { Sound, WalkSound } from "./sound.ts";
-
-const PAN_WIDTH = 0.7;
-const MAX_WAILS = 3;
-// Tiles walked between step sounds.
-export const STEP_TILES = 0.6;
 
 const bombCells = (s: RoundState) => new Set(s.bombs.map((b) => tileIndex(s, b.x, b.y)));
 
 // Plays sounds by comparing the round with how it looked last time, so it works the same
 // whether the browser runs the match or (later) a server sends it.
 export const createMatchSounds = (
-  sound: Pick<Sound, "bombPlaced" | "explosion" | "death" | "step" | "hover">,
+  sound: Pick<Sound, "bombPlaced" | "kick" | "explosion" | "death" | "step" | "hover">,
   walk: WalkSound | null,
 ) => {
   let round: RoundState | null = null;
@@ -52,8 +48,10 @@ export const createMatchSounds = (
     if (s.tick === lastTick) return;
 
     const now = bombCells(s);
-    for (const cell of now) {
-      if (!bombs.has(cell)) sound.bombPlaced(panAt(s, cell % s.width));
+    // A kicked bomb turns up in new cells as it slides; only a bomb that was never kicked is new.
+    for (const b of s.bombs) {
+      if (b.kickTick === null && !bombs.has(tileIndex(s, b.x, b.y))) sound.bombPlaced(panAt(s, b.x));
+      if (b.kickTick !== null && b.kickTick > lastTick) sound.kick(panAt(s, b.x));
     }
     // A bomb that vanished under fire exploded; one that vanished under a new wall did not.
     const exploded = [...bombs].filter((cell) => !now.has(cell) && s.flames[cell] > 0);
@@ -72,8 +70,7 @@ export const createMatchSounds = (
       setHover(moving, me ? panAt(s, me.x) : 0);
     } else if (walk && me && before) {
       walked += Math.abs(me.x - before.x) + Math.abs(me.y - before.y);
-      // Standing still primes the first step, so it comes soon after you start walking.
-      if (!moving) walked = STEP_TILES * 0.7;
+      if (!moving) walked = STEP_TILES * FIRST_STEP_PRIMED;
       if (walked >= STEP_TILES) {
         walked -= STEP_TILES;
         sound.step(panAt(s, me.x), foot, walk);

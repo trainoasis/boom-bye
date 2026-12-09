@@ -1,4 +1,5 @@
-import { FILL_WITH_BOTS_TO, MIN_PLAYERS, type LobbySeat, type ServerMessage } from "../net/protocol.ts";
+import { FILL_WITH_BOTS_TO, MIN_PLAYERS } from "../net/constants.ts";
+import type { LobbySeat, ServerMessage } from "../net/protocol.ts";
 import { h } from "./dom.ts";
 import type { Theme } from "./theme.ts";
 

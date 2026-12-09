@@ -1,10 +1,5 @@
 import type { ClientMessage, ServerMessage, ThemeId } from "../net/protocol.ts";
-
-const PING_EVERY_MS = 2000;
-// No answer to a ping for this long means the connection is dead, even if the browser
-// hasn't noticed yet.
-const SILENCE_LIMIT_MS = 5_000;
-const RETRY_DELAYS_MS = [500, 1000, 2000, 4000, 8000];
+import { PING_EVERY_MS, RETRY_DELAYS_MS, SILENCE_LIMIT_MS } from "./constants.ts";
 
 // Per tab, so two tabs in one browser are two different players.
 const seatKey = (room: string) => `boom-bye:seat:${room}`;

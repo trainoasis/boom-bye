@@ -1,8 +1,9 @@
 import { upcomingClosings } from "../game/closing.ts";
-import { BOMB_FUSE_TICKS, CLOSING_INTERVAL_TICKS } from "../game/constants.ts";
+import { BOMB_FUSE_TICKS, CLOSING_INTERVAL_TICKS, KICK_TICKS_PER_TILE } from "../game/constants.ts";
 import { inBounds, tileIndex } from "../game/grid.ts";
 import { isPillar } from "../game/map.ts";
-import { Tile, type RoundState } from "../game/types.ts";
+import { DIR_VECTORS, Tile, type Bomb, type RoundState } from "../game/types.ts";
+import { CLOSING_WARNING_STEPS } from "./constants.ts";
 import { createEffects } from "./effects.ts";
 import type { MatchView } from "./localMatch.ts";
 import { createPlayerLayer } from "./players.ts";
@@ -18,7 +19,7 @@ const FALLBACK = {
   closingWarning: "rgba(229, 72, 77, 0.45)",
 };
 
-const CLOSING_WARNING_TICKS = CLOSING_INTERVAL_TICKS * 4;
+const CLOSING_WARNING_TICKS = CLOSING_INTERVAL_TICKS * CLOSING_WARNING_STEPS;
 
 // The outer ring and the walls the closing arena adds can look different from the fixed
 // pillars inside the board.
@@ -33,6 +34,17 @@ const tileHash = (x: number, y: number) => {
   let h = Math.imul(x, 0x27d4eb2d) ^ Math.imul(y, 0x165667b1);
   h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
   return (h ^ (h >>> 12)) >>> 0;
+};
+
+// A sliding bomb is drawn on its way in from the tile behind it. Like players, it is drawn
+// between the last tick and this one (`alpha` 0 is the last tick, 1 is this one).
+const bombPosition = (b: Bomb, tick: number, alpha: number) => {
+  if (!b.slide) return { x: b.x, y: b.y };
+  const { dx, dy } = DIR_VECTORS[b.slide];
+  let behind = (b.slideTicks + 1 - alpha) / KICK_TICKS_PER_TILE;
+  // In the tick it was kicked, the last tick had it standing on the tile behind.
+  if (b.kickTick === tick) behind = Math.min(behind, 1);
+  return { x: b.x - dx * behind, y: b.y - dy * behind };
 };
 
 const flameKeys = (s: RoundState, x: number, y: number) => {
@@ -118,14 +130,15 @@ export const createRenderer = (canvas: HTMLCanvasElement, theme: Theme) => {
     }
   };
 
-  const drawBombs = (s: RoundState, time: number) => {
+  const drawBombs = (s: RoundState, time: number, alpha: number) => {
     for (const b of s.bombs) {
       // Pulses faster as the fuse burns down.
       const urgency = 1 - b.fuse / BOMB_FUSE_TICKS;
       const size = T * (0.9 + 0.08 * Math.sin(time * (6 + urgency * 14)));
-      const x = b.x * T + (T - size) / 2;
-      const y = b.y * T + (T - size) / 2;
-      if (!sprite(["bomb"], x, y, size, time)) circle(FALLBACK.bomb, b.x * T + T / 2, b.y * T + T / 2, size * 0.4);
+      const at = bombPosition(b, s.tick, alpha);
+      const x = at.x * T + (T - size) / 2;
+      const y = at.y * T + (T - size) / 2;
+      if (!sprite(["bomb"], x, y, size, time)) circle(FALLBACK.bomb, at.x * T + T / 2, at.y * T + T / 2, size * 0.4);
     }
   };
 
@@ -166,7 +179,7 @@ export const createRenderer = (canvas: HTMLCanvasElement, theme: Theme) => {
       ctx.clearRect(0, 0, s.width * T, s.height * T);
       drawBoard(s, time);
       effects.drawStains(ctx, T, time);
-      drawBombs(s, time);
+      drawBombs(s, time, view.alpha);
       drawFlames(s, time);
       drawClosingWarning(s, time);
       players.draw(view, dt, time, font);

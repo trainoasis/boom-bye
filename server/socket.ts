@@ -3,17 +3,17 @@ import type { Duplex } from "node:stream";
 import { WebSocketServer, type WebSocket } from "ws";
 import { TICK_RATE } from "../src/game/constants.ts";
 import { parseClientMessage, type ServerMessage } from "../src/net/protocol.ts";
+import {
+  HEARTBEAT_MS,
+  MAX_BUFFERED_BYTES,
+  MAX_MESSAGE_BYTES,
+  RATE_BURST,
+  RATE_PER_SECOND,
+} from "./constants.ts";
 import type { Conn, Room } from "./room.ts";
 import { createRooms } from "./rooms.ts";
 
 export const GAME_SOCKET_PATH = "/ws";
-const MAX_MESSAGE_BYTES = 2048;
-const HEARTBEAT_MS = 15_000;
-// A slow connection skips game states while this much is still waiting to be sent.
-const MAX_BUFFERED_BYTES = 256 * 1024;
-// Per connection: a burst of up to 120 messages, refilled at 60 a second.
-const RATE_BURST = 120;
-const RATE_PER_SECOND = 60;
 
 // Adds the game's WebSocket endpoint to an HTTP server. Other upgrade requests (such as
 // Vite's own hot-reload socket in development) are left alone.

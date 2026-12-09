@@ -1,12 +1,11 @@
 import type { MatchPlayer } from "../game/match.ts";
-import { CHAT_COOLDOWN_MS, cleanChat, MAX_CHAT_LENGTH, type ChatLine } from "../net/protocol.ts";
+import { CHAT_COOLDOWN_MS, MAX_CHAT_LENGTH } from "../net/constants.ts";
+import { cleanChat, type ChatLine } from "../net/protocol.ts";
+import { CHAT_COOLDOWN_MARGIN_MS, CHAT_SHOWN_LINES } from "./constants.ts";
 import { h } from "./dom.ts";
 import type { Theme } from "./theme.ts";
 
-const MAX_SHOWN_LINES = 50;
-// A little over the server's limit, so a message that arrives late after the previous one
-// isn't dropped by the server.
-const LOCAL_COOLDOWN_MS = CHAT_COOLDOWN_MS + 150;
+const LOCAL_COOLDOWN_MS = CHAT_COOLDOWN_MS + CHAT_COOLDOWN_MARGIN_MS;
 
 interface ChatElements {
   root: HTMLElement;
@@ -77,7 +76,7 @@ export const createChat = (el: ChatElements, send: (text: string) => void) => {
         row.style.setProperty("--player-color", colors[line.from] ?? "#fff");
         el.log.append(row);
       }
-      while (el.log.children.length > MAX_SHOWN_LINES) el.log.firstElementChild?.remove();
+      while (el.log.children.length > CHAT_SHOWN_LINES) el.log.firstElementChild?.remove();
       el.log.scrollTop = el.log.scrollHeight;
     },
   };

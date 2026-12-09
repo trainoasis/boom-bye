@@ -1,9 +1,9 @@
 import type { RoundPlayer } from "../game/types.ts";
+import { STEPS_PER_TILE } from "./constants.ts";
 import type { Motion } from "./theme.ts";
 
 // Each player walks a little differently: step rate and wobble are scaled per slot.
 const QUIRKS = [1, 1.15, 0.9, 1.25, 0.95, 1.1, 0.85, 1.2];
-const STEPS_PER_TILE = 1.5;
 
 export interface Pose {
   // All angles in radians; bob and squash are fractions of a tile.

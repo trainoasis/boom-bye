@@ -5,15 +5,15 @@ import { roundPlacings, stepRound } from "./round.ts";
 import { roundFromAscii } from "./testMap.ts";
 import { Tile, type PlayerInput, type RoundState } from "./types.ts";
 
-const idle: PlayerInput = { dir: null, bomb: false };
-const bomb: PlayerInput = { dir: null, bomb: true };
+const idle: PlayerInput = { dir: null, bomb: false, action: false };
+const bomb: PlayerInput = { dir: null, bomb: true, action: false };
 
 const run = (s: RoundState, ticks: number, inputs: PlayerInput[] = []) => {
   for (let i = 0; i < ticks; i++) stepRound(s, inputs);
 };
 
 const dropBomb = (s: RoundState, x: number, y: number, range = 2) => {
-  s.bombs.push({ x, y, ownerId: 0, range, fuse: 1, passThrough: [] });
+  s.bombs.push({ x, y, ownerId: 0, range, fuse: 1, passThrough: [], slide: null, slideTicks: 0, kickTick: null });
 };
 
 describe("stepRound", () => {
@@ -42,7 +42,7 @@ describe("stepRound", () => {
   it("sets off a bomb caught in another blast in the same tick", () => {
     const s = roundFromAscii(["#########", "#.......#", "#########"], [{ x: 7, y: 1 }, { x: 7, y: 1 }]);
     dropBomb(s, 1, 1, 2);
-    s.bombs.push({ x: 3, y: 1, ownerId: 1, range: 3, fuse: 60, passThrough: [] });
+    s.bombs.push({ x: 3, y: 1, ownerId: 1, range: 3, fuse: 60, passThrough: [], slide: null, slideTicks: 0, kickTick: null });
     stepRound(s, []);
     expect(s.bombs).toHaveLength(0);
     expect(s.flames[tileIndex(s, 6, 1)]).toBe(FLAME_TICKS);
@@ -54,7 +54,7 @@ describe("stepRound", () => {
     stepRound(s, []);
     expect(s.players[0].alive).toBe(false);
     expect(s.players[1].alive).toBe(true);
-    run(s, 8, [idle, { dir: "left", bomb: false }]);
+    run(s, 8, [idle, { dir: "left", bomb: false, action: false }]);
     expect(s.players[1].alive).toBe(false);
     expect(s.players[1].deathTick).toBeGreaterThan(s.players[0].deathTick ?? 0);
   });
@@ -62,7 +62,7 @@ describe("stepRound", () => {
   it("picks up an item and grows the blast", () => {
     const s = roundFromAscii(["#####", "#...#", "#####"], [{ x: 1, y: 1 }, { x: 3, y: 1 }]);
     s.items[tileIndex(s, 2, 1)] = "fire";
-    run(s, 10, [{ dir: "right", bomb: false }]);
+    run(s, 10, [{ dir: "right", bomb: false, action: false }]);
     expect(s.players[0].range).toBe(3);
     expect(s.items[tileIndex(s, 2, 1)]).toBeNull();
   });
@@ -70,7 +70,7 @@ describe("stepRound", () => {
   it("allows only as many bombs as the player carries", () => {
     const s = roundFromAscii(["#######", "#.....#", "#######"], [{ x: 1, y: 1 }, { x: 5, y: 1 }]);
     stepRound(s, [bomb]);
-    run(s, 10, [{ dir: "right", bomb: false }]);
+    run(s, 10, [{ dir: "right", bomb: false, action: false }]);
     stepRound(s, [bomb]);
     expect(s.bombs).toHaveLength(1);
   });

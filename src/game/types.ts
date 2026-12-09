@@ -12,11 +12,17 @@ export const DIR_VECTORS: Record<Dir, { dx: number; dy: number }> = {
 export const Tile = { Floor: 0, Wall: 1, Block: 2 } as const;
 export type Tile = (typeof Tile)[keyof typeof Tile];
 
-export type ItemKind = "bomb" | "fire" | "speed";
+// Powers raise a stat for the rest of the round. A special gives the player an action
+// (the action key); a player holds one special at a time.
+export type PowerKind = "bomb" | "fire" | "speed";
+export type SpecialKind = "kick";
+export type ItemKind = PowerKind | SpecialKind;
 
 export interface PlayerInput {
   dir: Dir | null;
   bomb: boolean;
+  // The action key: uses the special the player holds.
+  action: boolean;
 }
 
 export interface RngState {
@@ -38,6 +44,7 @@ export interface RoundPlayer extends Point {
   maxBombs: number;
   range: number;
   speedLevel: number;
+  special: SpecialKind | null;
 }
 
 export interface Bomb extends Point {
@@ -46,6 +53,13 @@ export interface Bomb extends Point {
   fuse: number;
   // Players standing on the bomb when it was placed may walk off it, but not back on.
   passThrough: number[];
+  // A kicked bomb slides this way, one tile every KICK_TICKS_PER_TILE ticks.
+  slide: Dir | null;
+  // Ticks until it moves on to the next tile. While sliding, it is drawn on its way in from
+  // the tile behind it.
+  slideTicks: number;
+  // The tick it was last kicked, or null.
+  kickTick: number | null;
 }
 
 export interface BotMemory {

@@ -3,12 +3,9 @@ import { TICK_RATE } from "../src/game/constants.ts";
 import { pickBotNames } from "../src/game/botNames.ts";
 import { createMatch, stepMatch, type MatchPlayer, type MatchState } from "../src/game/match.ts";
 import type { Dir, PlayerInput } from "../src/game/types.ts";
+import { CHAT_COOLDOWN_MS, FILL_WITH_BOTS_TO, MAX_SEATS, MIN_PLAYERS } from "../src/net/constants.ts";
 import {
-  CHAT_COOLDOWN_MS,
   encodeSnapshot,
-  FILL_WITH_BOTS_TO,
-  MAX_SEATS,
-  MIN_PLAYERS,
   THEME_IDS,
   type ChatLine,
   type ClientMessage,
@@ -16,23 +13,18 @@ import {
   type ServerMessage,
   type ThemeId,
 } from "../src/net/protocol.ts";
+import {
+  EMPTY_ROOM_MS,
+  INPUT_TIMEOUT_TICKS,
+  LOBBY_GRACE_MS,
+  MAX_CATCH_UP_STEPS,
+  MAX_CHAT_LINES,
+  MAX_INPUTS_BEHIND,
+  MAX_QUEUED_INPUTS,
+  PODIUM_MS,
+} from "./constants.ts";
 
 const STEP_MS = 1000 / TICK_RATE;
-const MAX_CATCH_UP_STEPS = 5;
-// How long someone who lost their connection keeps their lobby seat.
-export const LOBBY_GRACE_MS = 20_000;
-// How long the final results show before the room goes back to the lobby.
-export const PODIUM_MS = 15_000;
-export const EMPTY_ROOM_MS = 60_000;
-// A player's inputs wait in a short queue and one is used per tick. If more than this many are
-// waiting (a burst after a network hiccup), two are used in one tick until it catches up.
-const MAX_INPUTS_BEHIND = 2;
-const MAX_QUEUED_INPUTS = 30;
-// Browsers send an input every tick. If none arrive for this long (a hidden tab, a stalled
-// connection), the player stops rather than walking on into whatever is ahead.
-const INPUT_TIMEOUT_TICKS = Math.round(TICK_RATE / 2);
-// Chat sent during a match, replayed to anyone who reconnects. Older lines are dropped.
-const MAX_CHAT_LINES = 50;
 
 // One player's connection. `droppable` messages may be skipped for a slow connection,
 // because the next game state replaces them anyway.
@@ -65,7 +57,14 @@ interface QueuedInput {
   seq: number;
   dir: Dir | null;
   bomb: boolean;
+  action: boolean;
 }
+
+// Key presses (bomb, action) are kept when two inputs are folded into one.
+const mergePresses = (into: QueuedInput, from: QueuedInput) => {
+  into.bomb ||= from.bomb;
+  into.action ||= from.action;
+};
 
 const freshInput = () => ({ queue: [] as QueuedInput[], dir: null, lastSeq: -1, ack: -1, ticksWithoutInput: 0 });
 
@@ -164,7 +163,10 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
       let next = s.queue.shift();
       if (next && s.queue.length > MAX_INPUTS_BEHIND) {
         const later = s.queue.shift();
-        if (later) next = { ...later, bomb: next.bomb || later.bomb };
+        if (later) {
+          mergePresses(later, next);
+          next = later;
+        }
       }
       if (next) {
         s.dir = next.dir;
@@ -173,7 +175,7 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
       } else if (++s.ticksWithoutInput > INPUT_TIMEOUT_TICKS) {
         s.dir = null;
       }
-      inputs[s.matchId] = { dir: s.dir, bomb: next?.bomb ?? false };
+      inputs[s.matchId] = { dir: s.dir, bomb: next?.bomb ?? false, action: next?.action ?? false };
     }
     stepMatch(match, inputs);
   };
@@ -239,10 +241,10 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
         case "input": {
           if (!match || seat.matchId === null || msg.seq <= seat.lastSeq) return;
           seat.lastSeq = msg.seq;
-          seat.queue.push({ seq: msg.seq, dir: msg.dir, bomb: msg.bomb });
+          seat.queue.push({ seq: msg.seq, dir: msg.dir, bomb: msg.bomb, action: msg.action });
           if (seat.queue.length > MAX_QUEUED_INPUTS) {
             const dropped = seat.queue.shift();
-            if (dropped?.bomb) seat.queue[0].bomb = true;
+            if (dropped) mergePresses(seat.queue[0], dropped);
           }
           return;
         }
