@@ -114,5 +114,6 @@ manifest({
   playerColors: colors.map(([c]) => c),
   effects: { blood: "#5ed64a", tear: "#9fe8ff", dust: "#8fa0c8" },
   sounds: { walk: "hover" },
+  motion: "hover",
   flames: ["flame", "flame.center", "flame.h", "flame.v"],
 });

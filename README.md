@@ -140,6 +140,7 @@ picks one, otherwise the game uses the last one you picked.
   "playerColors": ["#ff4d6d", "..."], // 8 colours, used in the side panel and results
   "effects": { "blood": "#5ed64a", "tear": "#9fe8ff", "dust": "#8fa0c8" }, // optional
   "sounds": { "walk": "hover" },      // optional: "grass", "carpet" or "hover"
+  "motion": "hover",                  // optional: "walk" (waddle, the default) or "hover"
   "sprites": {
     "floor": "floor.svg",
     "wall": "wall.svg",

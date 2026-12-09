@@ -28,7 +28,7 @@ const deathPose = (t: number, id: number) => {
 
 export const createPlayerLayer = (ctx: CanvasRenderingContext2D, theme: Theme, effects: Effects) => {
   const T = theme.tileSize;
-  const poses = createPoses();
+  const poses = createPoses(theme.motion);
   const bloodSpilled = new Set<number>();
   const nextTear = new Map<number, number>();
 

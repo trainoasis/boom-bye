@@ -7,6 +7,9 @@ type SpriteSpec = string | { src: string; frames?: number; fps?: number };
 
 export type EffectKind = "blood" | "tear" | "dust";
 
+// How players move on screen: walking waddle, or hovering (floating, no steps or dust).
+export type Motion = "walk" | "hover";
+
 interface ThemeManifest {
   name: string;
   tileSize: number;
@@ -14,6 +17,7 @@ interface ThemeManifest {
   playerColors: string[];
   effects?: Partial<Record<EffectKind, string>>;
   sounds?: { walk?: WalkSound };
+  motion?: Motion;
   // A list of specs gives variants; the board picks one per tile, so repeated tiles differ.
   sprites: Record<string, SpriteSpec | SpriteSpec[]>;
 }
@@ -31,6 +35,7 @@ export interface Theme {
   playerColors: string[];
   effectColors: Record<EffectKind, string>;
   walkSound: WalkSound | null;
+  motion: Motion;
   cssHref: string | null;
   sprites: Map<string, Sprite[]>;
 }
@@ -80,6 +85,7 @@ export const loadTheme = async (id: ThemeId): Promise<Theme> => {
     playerColors: manifest.playerColors,
     effectColors: { ...DEFAULT_EFFECT_COLORS, ...manifest.effects },
     walkSound: manifest.sounds?.walk ?? null,
+    motion: manifest.motion ?? "walk",
     cssHref: manifest.css ? base + manifest.css : null,
     sprites,
   };
