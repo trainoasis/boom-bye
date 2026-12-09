@@ -472,14 +472,30 @@ body {
 
 .pad-buttons {
   display: flex;
-  flex-direction: column;
   align-items: center;
   gap: 20px;
 }
 
-@media (orientation: portrait) {
-  .pad-buttons {
-    flex-direction: row;
+/* Held sideways it works like a gamepad: d-pad under the left thumb, and the two buttons on a
+   slant under the right thumb, special up and to the left of Bomb. */
+@media (orientation: landscape) {
+  .pad-controls {
+    justify-content: space-between;
+    padding: 0 max(6vw, env(safe-area-inset-right)) 4vh max(6vw, env(safe-area-inset-left));
+  }
+
+  .pad-dpad {
+    width: min(68vh, 340px);
+  }
+
+  .pad-bomb {
+    width: min(42vh, 220px);
+    margin-top: 16vh;
+  }
+
+  .pad-action {
+    width: min(28vh, 140px);
+    margin-bottom: 20vh;
   }
 }
 
