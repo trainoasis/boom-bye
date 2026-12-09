@@ -12,7 +12,8 @@ levels from an existing game.
   `Math.random` for visual-only effects.)
   - `round.ts` steps one round: movement, bombs, blasts, deaths, the closing arena.
   - `match.ts` handles 3 rounds, the countdowns, points and final standings, and drives the bots.
-  - `bot.ts` is the bot player. `movement.ts` moves players along tile centres, with a
+  - `bot.ts` is the bot player; `botNames.ts` picks their names (shared by bot games and
+    online rooms). `movement.ts` moves players along tile centres, with a
     corner assist. `map.ts` builds maps and spawns. `closing.ts` sets the closing arena order.
 - `src/client/` holds the browser side: the menu, game loop, drawing, side panel and overlays.
   - `localMatch.ts` runs a match in the browser at a fixed 30 ticks per second.

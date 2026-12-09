@@ -1,9 +1,11 @@
 import { randomBytes } from "node:crypto";
 import { TICK_RATE } from "../src/game/constants.ts";
-import { createMatch, stepMatch, type MatchState } from "../src/game/match.ts";
+import { pickBotNames } from "../src/game/botNames.ts";
+import { createMatch, stepMatch, type MatchPlayer, type MatchState } from "../src/game/match.ts";
 import type { Dir, PlayerInput } from "../src/game/types.ts";
 import {
   encodeSnapshot,
+  FILL_WITH_BOTS_TO,
   MAX_SEATS,
   MIN_PLAYERS,
   THEME_IDS,
@@ -78,6 +80,7 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
   let nextSeatId = 1;
   let match: MatchState | null = null;
   let theme: ThemeId = THEME_IDS[0];
+  let fillWithBots = true;
   let lastStepAt = now;
   let podiumUntil: number | null = null;
   let emptySince: number | null = null;
@@ -94,7 +97,7 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
       connected: s.conn !== null,
       inGame: match !== null && s.matchId !== null,
     }));
-    for (const s of seats) send(s.conn, { type: "lobby", seats: seatList, playing: match !== null });
+    for (const s of seats) send(s.conn, { type: "lobby", seats: seatList, playing: match !== null, bots: fillWithBots });
   };
 
   const broadcastState = () => {
@@ -122,10 +125,11 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
     if (!seats.every((s) => s.conn !== null && s.ready)) return;
     theme = pickTheme();
     seats.forEach((s, i) => Object.assign(s, { matchId: i, ...freshInput() }));
-    match = createMatch(
-      seats.map((s, i) => ({ id: i, name: s.name, isBot: false })),
-      Math.floor(random() * 2 ** 31),
-    );
+    const players: MatchPlayer[] = seats.map((s, i) => ({ id: i, name: s.name, isBot: false }));
+    const botCount = fillWithBots ? Math.max(0, FILL_WITH_BOTS_TO - players.length) : 0;
+    const botNames = pickBotNames(botCount, players.map((p) => p.name), { seed: Math.floor(random() * 2 ** 31) });
+    botNames.forEach((name) => players.push({ id: players.length, name, isBot: true }));
+    match = createMatch(players, Math.floor(random() * 2 ** 31));
     lastStepAt = at;
     podiumUntil = null;
     seats.forEach(sendStart);
@@ -214,6 +218,11 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
           return;
         case "vote":
           seat.vote = msg.theme;
+          broadcastLobby();
+          return;
+        case "bots":
+          if (match) return;
+          fillWithBots = msg.on;
           broadcastLobby();
           return;
         case "input": {

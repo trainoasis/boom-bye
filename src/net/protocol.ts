@@ -9,6 +9,8 @@ export const THEME_IDS = ["slavic", "space", "library"] as const;
 export type ThemeId = (typeof THEME_IDS)[number];
 
 export const MIN_PLAYERS = 2;
+// With bots switched on, bots join until the match has this many players.
+export const FILL_WITH_BOTS_TO = 4;
 export const MAX_SEATS = MAX_PLAYERS;
 export const MAX_NAME_LENGTH = 16;
 export const ROOM_CODE_LENGTH = 6;
@@ -21,6 +23,7 @@ export type ClientMessage =
   | { type: "join"; room: string; name: string; token: string | null; vote: ThemeId | null }
   | { type: "ready"; ready: boolean }
   | { type: "vote"; theme: ThemeId }
+  | { type: "bots"; on: boolean }
   // Sent once per game tick while playing. `seq` counts up, so the server can say which
   // inputs it has used (see Snapshot.acks).
   | { type: "input"; seq: number; dir: Dir | null; bomb: boolean }
@@ -43,7 +46,7 @@ export type ErrorCode = "room-not-found" | "room-full" | "server-full" | "replac
 
 export type ServerMessage =
   | { type: "welcome"; room: string; seatId: number; token: string }
-  | { type: "lobby"; seats: LobbySeat[]; playing: boolean }
+  | { type: "lobby"; seats: LobbySeat[]; playing: boolean; bots: boolean }
   | { type: "start"; theme: ThemeId; players: MatchPlayer[]; you: number }
   | { type: "state"; snapshot: Snapshot }
   | { type: "error"; code: ErrorCode }
@@ -85,6 +88,8 @@ export const parseClientMessage = (raw: string): ClientMessage | null => {
       return typeof data.ready === "boolean" ? { type: "ready", ready: data.ready } : null;
     case "vote":
       return isThemeId(data.theme) ? { type: "vote", theme: data.theme } : null;
+    case "bots":
+      return typeof data.on === "boolean" ? { type: "bots", on: data.on } : null;
     case "input": {
       const { seq, dir, bomb } = data;
       if (typeof seq !== "number" || !Number.isInteger(seq) || seq < 0 || seq > MAX_SEQ) return null;

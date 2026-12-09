@@ -80,6 +80,9 @@ side panel).
 
 - **Play online** creates a room. Its link (`?room=abc123`) is shown in the lobby to send to
   friends. Up to 8 players.
+- **Bots fill the room up to 4 players** by default, so two friends play with two bots. Anyone
+  can untick "Fill up to 4 players with bots" in the lobby for a plain 1 vs 1 (or 3 people
+  without bots). With 4 or more people no bots join. The server runs the bots.
 - Everyone votes for a theme and clicks **I'm ready**. The lobby shows who isn't ready yet.
   The 3-second countdown starts once at least 2 players are in and all of them are ready.
   Most votes wins the theme; a tie is settled at random.

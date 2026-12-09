@@ -18,6 +18,7 @@ describe("parseClientMessage", () => {
     ["input with a negative seq", JSON.stringify({ type: "input", seq: -1, dir: null, bomb: false })],
     ["input without a bomb flag", JSON.stringify({ type: "input", seq: 1, dir: "up" })],
     ["ready that isn't true or false", JSON.stringify({ type: "ready", ready: "yes" })],
+    ["bots switch that isn't true or false", JSON.stringify({ type: "bots", on: 1 })],
   ])("drops %s", (_, raw) => {
     expect(parseClientMessage(raw)).toBeNull();
   });

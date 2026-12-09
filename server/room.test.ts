@@ -24,12 +24,14 @@ const run = (room: Room, from: number, ms: number) => {
   return t;
 };
 
+// Two players, no bots (so bots don't walk or drop bombs into what a test checks).
 const twoReady = () => {
   const room = createRoom("abcdef", 0, () => 0);
   const a = fakeConn();
   const b = fakeConn();
   room.join(a.conn, "Ana", null, null, 0);
   room.join(b.conn, "Bor", null, null, 0);
+  room.handle(a.conn, { type: "bots", on: false }, 0);
   room.handle(a.conn, { type: "ready", ready: true }, 0);
   room.handle(b.conn, { type: "ready", ready: true }, 0);
   return { room, a, b };
@@ -53,7 +55,40 @@ describe("room", () => {
     room.handle(b.conn, { type: "ready", ready: true }, 0);
     expect(a.last("start")?.you).toBe(0);
     expect(b.last("start")?.you).toBe(1);
-    expect(b.last("start")?.players.map((p) => p.name)).toEqual(["Ana", "Bor"]);
+    expect(b.last("start")?.players.filter((p) => !p.isBot).map((p) => p.name)).toEqual(["Ana", "Bor"]);
+  });
+
+  it("fills the match up to 4 players with bots, unless switched off", () => {
+    const room = createRoom("abcdef", 0, () => 0);
+    const a = fakeConn();
+    const b = fakeConn();
+    room.join(a.conn, "Brko", null, null, 0);
+    room.join(b.conn, "Bor", null, null, 0);
+    expect(a.last("lobby")?.bots).toBe(true);
+    room.handle(a.conn, { type: "ready", ready: true }, 0);
+    room.handle(b.conn, { type: "ready", ready: true }, 0);
+    const players = a.last("start")?.players ?? [];
+    expect(players.map((p) => p.isBot)).toEqual([false, false, true, true]);
+    expect(players.filter((p) => p.isBot).map((p) => p.name)).not.toContain("Brko");
+
+    const quiet = twoReady();
+    expect(quiet.a.last("lobby")?.bots).toBe(false);
+    expect(quiet.a.last("start")?.players).toHaveLength(2);
+  });
+
+  it("adds no bots when 4 or more people play", () => {
+    const room = createRoom("abcdef", 0, () => 0);
+    const conns = [fakeConn(), fakeConn(), fakeConn(), fakeConn()];
+    conns.forEach((c, i) => room.join(c.conn, `P${i}`, null, null, 0));
+    conns.forEach((c) => room.handle(c.conn, { type: "ready", ready: true }, 0));
+    expect(conns[0].last("start")?.players.every((p) => !p.isBot)).toBe(true);
+  });
+
+  it("keeps the bots setting fixed while a game runs", () => {
+    const { room, a } = twoReady();
+    room.handle(a.conn, { type: "bots", on: true }, 0);
+    run(room, 0, 200);
+    expect(a.last("lobby")?.bots).toBe(false);
   });
 
   it("does not start with a single player", () => {
@@ -87,7 +122,7 @@ describe("room", () => {
     expect(a.all("start")).toHaveLength(0);
     expect(a.last("lobby")?.seats.find((s) => s.name === "Bor")?.connected).toBe(false);
     t = run(room, t, 2000);
-    expect(a.last("start")?.players.map((p) => p.name)).toEqual(["Ana", "Cene"]);
+    expect(a.last("start")?.players.filter((p) => !p.isBot).map((p) => p.name)).toEqual(["Ana", "Cene"]);
   });
 
   it("gives a returning player their seat back when they bring their token", () => {

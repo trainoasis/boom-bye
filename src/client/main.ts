@@ -1,5 +1,5 @@
 import "./style.css";
-import { isRoomCode, THEME_IDS, type ErrorCode, type ServerMessage, type ThemeId } from "../net/protocol.ts";
+import { FILL_WITH_BOTS_TO, isRoomCode, THEME_IDS, type ErrorCode, type ServerMessage, type ThemeId } from "../net/protocol.ts";
 import { byId } from "./dom.ts";
 import { runGameScreen } from "./gameScreen.ts";
 import { SPEAKER_OFF, SPEAKER_ON } from "./icons.ts";
@@ -127,7 +127,10 @@ const main = async () => {
   let matchTheme: Theme = theme;
   let myVote: ThemeId | null = null;
 
-  const lobbyElements = { seats: byId("lobby-seats"), status: byId("lobby-status"), ready: readyButton };
+  const botsToggle = byId<HTMLInputElement>("lobby-bots");
+  byId("lobby-bots-label").textContent = `Fill up to ${FILL_WITH_BOTS_TO} players with bots`;
+  botsToggle.addEventListener("change", () => connection?.send({ type: "bots", on: botsToggle.checked }));
+  const lobbyElements = { seats: byId("lobby-seats"), status: byId("lobby-status"), ready: readyButton, bots: botsToggle };
 
   const leaveOnline = (error: string | null = null) => {
     connection?.leave();

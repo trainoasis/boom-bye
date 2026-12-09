@@ -300,6 +300,20 @@ body {
   text-align: right;
 }
 
+.bots-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bots-toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--bb-accent);
+}
+
 .lobby-status {
   margin: 0;
   font-weight: 600;

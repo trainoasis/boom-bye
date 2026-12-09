@@ -57,7 +57,8 @@ describe("game server", () => {
     b.send({ type: "ready", ready: true });
     expect((await a.waitFor("start")).theme).toBe("space");
     expect((await b.waitFor("start")).you).toBe(1);
-    expect((await b.waitFor("state")).snapshot.round.players).toHaveLength(2);
+    // Two people plus two bots, which fill the room up to 4 by default.
+    expect((await b.waitFor("state")).snapshot.round.players).toHaveLength(4);
     a.ws.close();
     b.ws.close();
   });
