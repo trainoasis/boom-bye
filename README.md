@@ -195,11 +195,9 @@ don't contact Google Fonts.
 ## Roadmap
 
 1. Local game against bots. **Done.**
-2. Online rooms with theme votes and "I'm ready". **Done.** Still to do: run the Docker image
-   on a host (one copy, always on).
+2. Online rooms with theme votes and "I'm ready", running on a host. **Done.**
 3. Chat during an online game, so players can blame each other. Messages last only for that
    game. **Done.**
-4. Teams: 2 vs 2 and 4 vs 4.
 
 ### Later ideas
 
