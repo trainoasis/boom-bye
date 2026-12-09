@@ -343,4 +343,58 @@ describe("room", () => {
     run(room, EMPTY_ROOM_MS - 1000, 2000);
     expect(room.isClosed()).toBe(true);
   });
+
+  it("shows the lobby and the game on a big screen, which takes no seat", () => {
+    const room = createRoom("abcdef", 0, () => 0);
+    const screen = fakeConn();
+    room.watch(screen.conn);
+    expect(screen.last("watching")?.room).toBe("abcdef");
+    room.handle(screen.conn, { type: "bots", on: false }, 0);
+
+    const a = fakeConn();
+    const b = fakeConn();
+    room.join(a.conn, "Ana", null, null, 0, true);
+    room.join(b.conn, "Bor", null, null, 0, true);
+    expect(screen.last("lobby")?.seats.map((s) => [s.name, s.controller])).toEqual([["Ana", true], ["Bor", true]]);
+    room.handle(a.conn, { type: "ready", ready: true }, 0);
+    room.handle(b.conn, { type: "ready", ready: true }, 0);
+
+    expect(screen.last("start")?.you).toBeNull();
+    expect(screen.last("start")?.players).toHaveLength(2);
+    expect(b.last("start")?.you).toBe(1);
+    run(room, 0, STEP * 2);
+    // The phones only send inputs, so they get no game states.
+    expect(screen.all("state").length).toBeGreaterThan(0);
+    expect(a.all("state")).toHaveLength(0);
+  });
+
+  it("tells a phone when its player dies, once", () => {
+    const room = createRoom("abcdef", 0, () => 0);
+    const a = fakeConn();
+    const b = fakeConn();
+    room.join(a.conn, "Ana", null, null, 0, true);
+    room.join(b.conn, "Bor", null, null, 0);
+    room.handle(a.conn, { type: "bots", on: false }, 0);
+    room.handle(a.conn, { type: "ready", ready: true }, 0);
+    room.handle(b.conn, { type: "ready", ready: true }, 0);
+    expect(a.all("alive").map((m) => m.alive)).toEqual([true]);
+
+    // Ana stands still on her own bomb until it goes off.
+    let t = run(room, 0, (COUNTDOWN_TICKS + 1) * STEP);
+    room.handle(a.conn, { type: "input", seq: 0, dir: null, bomb: true }, t);
+    t = run(room, t, 4000);
+    expect(lastSnapshot(b).round.players[0].alive).toBe(false);
+    expect(a.all("alive").map((m) => m.alive)).toEqual([true, false]);
+  });
+
+  it("stays open while only a big screen is in it", () => {
+    const room = createRoom("abcdef", 0);
+    const screen = fakeConn();
+    room.watch(screen.conn);
+    run(room, 0, EMPTY_ROOM_MS + 1000);
+    expect(room.isClosed()).toBe(false);
+    room.disconnect(screen.conn, EMPTY_ROOM_MS + 1000);
+    run(room, EMPTY_ROOM_MS + 1000, EMPTY_ROOM_MS + 1000);
+    expect(room.isClosed()).toBe(true);
+  });
 });

@@ -19,6 +19,7 @@ describe("parseClientMessage", () => {
     ["input without a bomb flag", JSON.stringify({ type: "input", seq: 1, dir: "up" })],
     ["ready that isn't true or false", JSON.stringify({ type: "ready", ready: "yes" })],
     ["bots switch that isn't true or false", JSON.stringify({ type: "bots", on: 1 })],
+    ["screen with a bad room code", JSON.stringify({ type: "screen", room: "ABC123" })],
     ["empty chat", JSON.stringify({ type: "chat", text: " \n\t " })],
     ["chat that isn't text", JSON.stringify({ type: "chat", text: 42 })],
   ])("drops %s", (_, raw) => {
@@ -40,7 +41,7 @@ describe("parseClientMessage", () => {
     const msg = parseClientMessage(
       JSON.stringify({ type: "join", room: "abc123", name: "Ana", token: "nope", vote: "disco" }),
     );
-    expect(msg).toEqual({ type: "join", room: "abc123", name: "Ana", token: null, vote: null });
+    expect(msg).toEqual({ type: "join", room: "abc123", name: "Ana", token: null, vote: null, controller: false });
   });
 });
 

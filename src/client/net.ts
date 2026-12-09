@@ -1,10 +1,18 @@
-import type { ClientMessage, ServerMessage, ThemeId } from "../net/protocol.ts";
+import type { ClientMessage, ErrorCode, ServerMessage, ThemeId } from "../net/protocol.ts";
 
 const PING_EVERY_MS = 2000;
 // No answer to a ping for this long means the connection is dead, even if the browser
 // hasn't noticed yet.
 const SILENCE_LIMIT_MS = 5_000;
 const RETRY_DELAYS_MS = [500, 1000, 2000, 4000, 8000];
+
+export const ERROR_TEXT: Record<ErrorCode, string> = {
+  "room-not-found": "That game doesn't exist any more. Start a new one.",
+  "room-full": "That game is full.",
+  "server-full": "The server is busy right now. Try again in a minute.",
+  replaced: "You opened this game in another tab, so this tab left it.",
+  "room-closed": "Something went wrong and the game was closed. Start a new one.",
+};
 
 // Per tab, so two tabs in one browser are two different players.
 const seatKey = (room: string) => `boom-bye:seat:${room}`;
@@ -23,12 +31,15 @@ interface Handlers {
   onStatus: (status: ConnectionStatus) => void;
 }
 
+// A player in this browser, a phone used as a controller, or a big screen with no seat.
+export type RoomTarget =
+  | { role: "player"; room: string | null; name: string; vote: ThemeId | null }
+  | { role: "controller"; room: string; name: string }
+  | { role: "screen"; room: string | null };
+
 // Joins a room (or creates one when `room` is null) and keeps the connection alive. If it
 // drops, it reconnects and rejoins the same seat with the token the server gave us.
-export const connectToRoom = (
-  target: { room: string | null; name: string; vote: ThemeId | null },
-  handlers: Handlers,
-): RoomConnection => {
+export const connectToRoom = (target: RoomTarget, handlers: Handlers): RoomConnection => {
   const url = `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws`;
   let room = target.room;
   let socket: WebSocket | null = null;
@@ -58,9 +69,13 @@ export const connectToRoom = (
     waitingSince = null;
 
     ws.onopen = () => {
-      if (room) {
-        send({ type: "join", room, name: target.name, token: sessionStorage.getItem(seatKey(room)), vote: target.vote });
-      } else {
+      if (target.role === "screen") {
+        send({ type: "screen", room });
+      } else if (room) {
+        const token = sessionStorage.getItem(seatKey(room));
+        const vote = target.role === "player" ? target.vote : null;
+        send({ type: "join", room, name: target.name, token, vote, controller: target.role === "controller" });
+      } else if (target.role === "player") {
         send({ type: "create", name: target.name, vote: target.vote });
       }
       pinger = setInterval(() => {
@@ -90,6 +105,9 @@ export const connectToRoom = (
       if (msg.type === "welcome") {
         room = msg.room;
         sessionStorage.setItem(seatKey(msg.room), msg.token);
+      }
+      if (msg.type === "welcome" || msg.type === "watching") {
+        room = msg.room;
         attempt = 0;
         handlers.onStatus("connected");
       }

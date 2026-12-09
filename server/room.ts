@@ -33,6 +33,7 @@ const MAX_QUEUED_INPUTS = 30;
 const INPUT_TIMEOUT_TICKS = Math.round(TICK_RATE / 2);
 // Chat sent during a match, replayed to anyone who reconnects. Older lines are dropped.
 const MAX_CHAT_LINES = 50;
+export const MAX_SCREENS = 4;
 
 // One player's connection. `droppable` messages may be skipped for a slow connection,
 // because the next game state replaces them anyway.
@@ -48,6 +49,8 @@ interface Seat {
   ready: boolean;
   vote: ThemeId | null;
   conn: Conn | null;
+  // A phone used as a gamepad. It sends inputs but gets no game states: the big screen shows them.
+  controller: boolean;
   leftAt: number | null;
   // This seat's player id in the running match, or null if it is waiting for the next one.
   matchId: number | null;
@@ -58,6 +61,8 @@ interface Seat {
   // Seq of the last input used, sent back so the browser knows which inputs still count.
   ack: number;
   ticksWithoutInput: number;
+  // What this seat's phone was last told about its player, so it hears only of changes.
+  toldAlive: boolean | null;
   lastChatAt: number;
 }
 
@@ -67,11 +72,13 @@ interface QueuedInput {
   bomb: boolean;
 }
 
-const freshInput = () => ({ queue: [] as QueuedInput[], dir: null, lastSeq: -1, ack: -1, ticksWithoutInput: 0 });
+const freshInput = () => ({ queue: [] as QueuedInput[], dir: null, lastSeq: -1, ack: -1, ticksWithoutInput: 0, toldAlive: null });
 
 export interface Room {
   code: string;
-  join: (conn: Conn, name: string, token: string | null, vote: ThemeId | null, now: number) => void;
+  join: (conn: Conn, name: string, token: string | null, vote: ThemeId | null, now: number, controller?: boolean) => void;
+  // Adds a big screen, which sees the lobby and the game but has no seat.
+  watch: (conn: Conn) => void;
   handle: (conn: Conn, msg: ClientMessage, now: number) => void;
   disconnect: (conn: Conn, now: number) => void;
   update: (now: number) => void;
@@ -82,6 +89,7 @@ export interface Room {
 
 export const createRoom = (code: string, now: number, random: () => number = Math.random): Room => {
   let seats: Seat[] = [];
+  let screens: Conn[] = [];
   let nextSeatId = 1;
   let match: MatchState | null = null;
   let chat: ChatLine[] = [];
@@ -102,21 +110,35 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
       vote: s.vote,
       connected: s.conn !== null,
       inGame: match !== null && s.matchId !== null,
+      controller: s.controller,
     }));
-    for (const s of seats) send(s.conn, { type: "lobby", seats: seatList, playing: match !== null, bots: fillWithBots });
+    const msg: ServerMessage = { type: "lobby", seats: seatList, playing: match !== null, bots: fillWithBots };
+    for (const s of seats) send(s.conn, msg);
+    for (const screen of screens) send(screen, msg);
   };
 
   const broadcastState = () => {
     if (!match) return;
     const acks = match.players.map((p) => seats.find((s) => s.matchId === p.id)?.ack ?? -1);
     const text = JSON.stringify({ type: "state", snapshot: encodeSnapshot(match, acks) } satisfies ServerMessage);
-    for (const s of seats) if (s.matchId !== null) s.conn?.send(text, true);
+    for (const s of seats) if (s.matchId !== null && !s.controller) s.conn?.send(text, true);
+    for (const screen of screens) screen.send(text, true);
+    for (const s of seats) {
+      if (s.matchId === null || !s.controller || !s.conn) continue;
+      const alive = match.round.players[s.matchId].alive;
+      if (alive === s.toldAlive) continue;
+      s.toldAlive = alive;
+      send(s.conn, { type: "alive", alive });
+    }
   };
 
   const sendStart = (s: Seat) => {
     if (!match || s.matchId === null) return;
     send(s.conn, { type: "start", theme, players: match.players, you: s.matchId });
-    if (chat.length > 0) send(s.conn, { type: "chat", lines: chat });
+    if (chat.length > 0 && !s.controller) send(s.conn, { type: "chat", lines: chat });
+  };
+  const sendScreenStart = (screen: Conn) => {
+    if (match) send(screen, { type: "start", theme, players: match.players, you: null });
   };
 
   // Most votes wins; a tie (or no votes at all) is settled at random.
@@ -142,6 +164,7 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
     lastStepAt = at;
     podiumUntil = null;
     seats.forEach(sendStart);
+    screens.forEach(sendScreenStart);
     broadcastLobby();
     broadcastState();
   };
@@ -181,7 +204,7 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
   return {
     code,
 
-    join: (conn, name, token, vote, at) => {
+    join: (conn, name, token, vote, at, controller = false) => {
       const existing = token ? seats.find((s) => s.token === token) : undefined;
       if (existing) {
         if (existing.conn && existing.conn !== conn) {
@@ -189,7 +212,7 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
           existing.conn.close();
         }
         // A new connection numbers its inputs from 0 again.
-        Object.assign(existing, { conn, leftAt: null, ...freshInput() });
+        Object.assign(existing, { conn, controller, leftAt: null, ...freshInput() });
         send(conn, { type: "welcome", room: code, seatId: existing.id, token: existing.token });
         sendStart(existing);
         broadcastLobby();
@@ -206,6 +229,7 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
         ready: false,
         vote,
         conn,
+        controller,
         leftAt: null,
         matchId: null,
         ...freshInput(),
@@ -217,7 +241,26 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
       tryStart(at);
     },
 
+    watch: (conn) => {
+      if (screens.length >= MAX_SCREENS) {
+        send(conn, { type: "error", code: "room-full" });
+        return;
+      }
+      screens.push(conn);
+      send(conn, { type: "watching", room: code });
+      broadcastLobby();
+      sendScreenStart(conn);
+    },
+
     handle: (conn, msg, at) => {
+      if (screens.includes(conn)) {
+        if (msg.type === "ping") send(conn, { type: "pong" });
+        else if (msg.type === "bots" && !match) {
+          fillWithBots = msg.on;
+          broadcastLobby();
+        } else if (msg.type === "leave") screens = screens.filter((c) => c !== conn);
+        return;
+      }
       const seat = seats.find((s) => s.conn === conn);
       if (!seat) return;
       switch (msg.type) {
@@ -252,7 +295,7 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
           const line: ChatLine = { from: seat.matchId, text: msg.text };
           chat.push(line);
           if (chat.length > MAX_CHAT_LINES) chat.shift();
-          for (const s of seats) if (s.matchId !== null) send(s.conn, { type: "chat", lines: [line] });
+          for (const s of seats) if (s.matchId !== null && !s.controller) send(s.conn, { type: "chat", lines: [line] });
           return;
         }
         case "ping":
@@ -268,11 +311,13 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
           return;
         case "create":
         case "join":
+        case "screen":
           return;
       }
     },
 
     disconnect: (conn, at) => {
+      screens = screens.filter((c) => c !== conn);
       const seat = seats.find((s) => s.conn === conn);
       if (!seat) return;
       Object.assign(seat, { conn: null, leftAt: at, queue: [], dir: null });
@@ -305,7 +350,7 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
         }
       }
 
-      if (seats.some((s) => s.conn !== null)) emptySince = null;
+      if (screens.length > 0 || seats.some((s) => s.conn !== null)) emptySince = null;
       else {
         emptySince ??= at;
         if (at - emptySince >= EMPTY_ROOM_MS) closed = true;
@@ -315,11 +360,12 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
     isClosed: () => closed,
 
     fail: () => {
-      for (const s of seats) {
-        send(s.conn, { type: "error", code: "room-closed" });
-        s.conn?.close();
+      for (const conn of [...seats.map((s) => s.conn), ...screens]) {
+        send(conn, { type: "error", code: "room-closed" });
+        conn?.close();
       }
       seats = [];
+      screens = [];
       match = null;
       chat = [];
       closed = true;

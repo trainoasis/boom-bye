@@ -105,6 +105,25 @@ describe("game server", () => {
     a.ws.close();
   });
 
+  it("lets a big screen create a room that phones join as controllers", async () => {
+    const url = await start();
+    const screen = await client(url);
+    screen.send({ type: "screen", room: null });
+    const { room } = await screen.waitFor("watching");
+
+    const seen = screen.messages.length;
+    const phone = await client(url);
+    phone.send({ type: "join", room, name: "Ana", token: null, vote: null, controller: true });
+    await phone.waitFor("welcome");
+    const lobby = await screen.waitFor("lobby", seen);
+    expect(lobby.seats.map((s) => [s.name, s.controller])).toEqual([["Ana", true]]);
+
+    const late = await client(url);
+    late.send({ type: "screen", room: "zzzzzz" });
+    expect((await late.waitFor("error")).code).toBe("room-not-found");
+    for (const c of [screen, phone, late]) c.ws.close();
+  });
+
   it("leaves other WebSocket paths to their own handler, like Vite's hot reload", async () => {
     const url = await start();
     const hmr = new WebSocketServer({ noServer: true });

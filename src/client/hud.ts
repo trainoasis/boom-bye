@@ -21,13 +21,13 @@ export const createHud = (root: HTMLElement, powersRoot: HTMLElement, theme: The
     const { match: m, localId } = view;
     const r = m.round;
     const secondsLeft = Math.max(0, Math.ceil((r.closingStartTick - r.tick) / TICK_RATE));
-    const me = r.players[localId];
+    const me = localId === null ? null : r.players[localId];
     const key = JSON.stringify([
       m.roundNumber,
       secondsLeft,
       m.scores,
       r.players.map((p) => p.alive),
-      [me.maxBombs, me.range, me.speedLevel],
+      me && [me.maxBombs, me.range, me.speedLevel],
     ]);
     if (key === shown) return;
     shown = key;
@@ -67,13 +67,14 @@ export const createHud = (root: HTMLElement, powersRoot: HTMLElement, theme: The
         : h("div", "hud-timer is-closing", "Closing!"),
       h("ol", "hud-players", ...rows),
     );
+    powersRoot.hidden = !me;
     powersRoot.replaceChildren(
-      ...POWERS.flatMap(({ item, label, value }) => {
+      ...(!me ? [] : POWERS).flatMap(({ item, label, value }) => {
         const src = spriteUrl(theme, `item.${item}`);
         const icon = h("img", "hud-power-icon");
         icon.alt = "";
         if (src) icon.src = src;
-        return [h("dt", "", ...(src ? [icon] : []), label), h("dd", "", String(value(me)))];
+        return [h("dt", "", ...(src ? [icon] : []), label), h("dd", "", String(me ? value(me) : 0))];
       }),
     );
 

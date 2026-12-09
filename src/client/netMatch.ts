@@ -21,9 +21,10 @@ interface SentInput {
 // A match the server runs. Other players are drawn sliding between the last two snapshots.
 // Our own player is drawn ahead of the server: from the server's position, the inputs it hasn't
 // used yet are replayed with the same movement rules, so a key press shows up at once.
+// A big screen has no player (`localId` null): it sends nothing and only draws what arrives.
 export const createNetMatch = (
   players: MatchPlayer[],
-  localId: number,
+  localId: number | null,
   send: (msg: ClientMessage) => void,
 ): MatchSession & { apply: (snapshot: Snapshot) => void } => {
   let match: MatchState | null = null;
@@ -67,6 +68,7 @@ export const createNetMatch = (
       const sameRound = match.round === roundBefore;
       prev = sameRound ? positions : null;
       arrivedAt = performance.now();
+      if (localId === null) return;
       serverMe = { ...match.round.players[localId] };
       ack = snapshot.acks[localId] ?? -1;
       while (sent.length > 0 && sent[0].seq <= ack) sent.shift();
@@ -80,7 +82,7 @@ export const createNetMatch = (
     },
 
     advance: (elapsedMs, readInput): MatchView => {
-      sinceTick += Math.min(elapsedMs, MAX_CATCH_UP_MS);
+      if (localId !== null) sinceTick += Math.min(elapsedMs, MAX_CATCH_UP_MS);
       while (sinceTick >= STEP_MS) {
         sinceTick -= STEP_MS;
         const input = readInput();
@@ -99,7 +101,7 @@ export const createNetMatch = (
 
       let viewPrev = prev;
       const predicted = predict();
-      if (predicted) {
+      if (predicted && localId !== null) {
         const shown = { x: predicted.x + offset.x, y: predicted.y + offset.y };
         Object.assign(match.round.players[localId], { ...shown, facing: predicted.facing, moving: predicted.moving });
         if (prev) {
