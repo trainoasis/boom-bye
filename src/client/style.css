@@ -1,13 +1,13 @@
 /* Look-and-feel knobs. A theme's own CSS file (theme.json "css") can override any of these. */
 :root {
-  --bb-bg: #141722;
-  --bb-panel: #1f2433;
-  --bb-panel-border: #30374b;
+  --bb-bg: #1b1033;
+  --bb-panel: #2a1a4a;
+  --bb-panel-border: #4a3380;
   --bb-field-bg: var(--bb-bg);
-  --bb-text: #f1f3f9;
-  --bb-muted: #9aa3b8;
-  --bb-accent: #ffb020;
-  --bb-accent-text: #1a1206;
+  --bb-text: #f6f0ff;
+  --bb-muted: #b9a8dc;
+  --bb-accent: #ff4fa3;
+  --bb-accent-text: #2b0518;
   --bb-danger: #e5484d;
   --bb-ready: #2e9e5b;
   --bb-gold: #f5c542;
@@ -114,6 +114,15 @@ body {
 
 #menu > .muted {
   text-shadow: 0 1px 3px #000;
+}
+
+.menu-credit a {
+  color: inherit;
+  text-underline-offset: 2px;
+}
+
+.menu-credit a:hover {
+  color: var(--bb-text);
 }
 
 .menu-credit {
@@ -255,7 +264,7 @@ body {
 .menu-form select {
   appearance: none;
   padding-right: 44px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%239aa3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23b9a8dc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 16px center;
   cursor: pointer;
