@@ -136,7 +136,7 @@ picks one, otherwise the game uses the last one you picked.
 {
   "name": "Space",                    // shown in the theme picker
   "tileSize": 48,                     // size the board is drawn at before scaling to fit
-  "css": "theme.css",                 // optional, swapped in when the theme is picked
+  "css": "theme.css",                 // optional, used during a game (menus keep the base look)
   "playerColors": ["#ff4d6d", "..."], // 8 colours, used in the side panel and results
   "effects": { "blood": "#5ed64a", "tear": "#9fe8ff", "dust": "#8fa0c8" }, // optional
   "sounds": { "walk": "hover" },      // optional: "grass", "carpet" or "hover"
@@ -200,7 +200,7 @@ don't contact Google Fonts.
 
 - **More sound.** Bombs, deaths and your own walking have sounds (`src/client/sound.ts`,
   made with Web Audio, no files). Walking depends on the theme: grass steps, carpet steps,
-  or a saucer hum. Still to do: a fuse hiss that speeds up, power-up
+  or a soft saucer warble. Still to do: a fuse hiss that speeds up, power-up
   pickups, countdown beeps and "GO", an alarm when the arena starts closing, a podium
   fanfare. Later, let each theme swap in its own sound
   files through `theme.json`, the same way it does art.

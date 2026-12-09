@@ -163,7 +163,7 @@ export const playDeath = (ctx: BaseAudioContext, out: AudioNode, noise: AudioBuf
 export type StepSound = "grass" | "carpet";
 export type WalkSound = StepSound | "hover";
 
-const HUM_LEVEL = 0.025;
+const HUM_LEVEL = 0.04;
 
 // A soft swish through grass, a little brighter on one foot than the other.
 export const playGrassStep = (ctx: BaseAudioContext, out: AudioNode, noise: AudioBuffer, at: number, foot: number) => {
@@ -194,27 +194,37 @@ export const playCarpetStep = (ctx: BaseAudioContext, out: AudioNode, noise: Aud
   step.stop(at + 0.14);
 };
 
-// A calm saucer hum: two low tones with a slow wobble. It runs all the time at zero volume
-// and fades in while the player moves.
+// A soft UFO warble: a gently wobbling tone around 520 Hz, high enough for laptop and phone
+// speakers, over a light low hum. It runs all the time at zero volume and fades in while the
+// player moves.
 export const buildHum = (ctx: BaseAudioContext, out: AudioNode) => {
   const gain = ctx.createGain();
   gain.gain.value = 0;
   gain.connect(out);
-  const low = ctx.createBiquadFilter();
-  low.type = "lowpass";
-  low.frequency.value = 700;
-  low.connect(gain);
+  const soft = ctx.createBiquadFilter();
+  soft.type = "lowpass";
+  soft.frequency.value = 1600;
+  soft.connect(gain);
+
   const wobble = ctx.createOscillator();
-  wobble.frequency.value = 3;
-  const depth = ctx.createGain();
-  depth.gain.value = 4;
-  wobble.connect(depth);
-  for (const [frequency, type] of [[110, "triangle"], [165.5, "sine"]] as const) {
+  wobble.frequency.value = 5;
+  const wobbleDepth = ctx.createGain();
+  wobbleDepth.gain.value = 22;
+  wobble.connect(wobbleDepth);
+
+  const voices = [
+    { frequency: 520, type: "sine", level: 0.6, wobbles: true },
+    { frequency: 784, type: "sine", level: 0.15, wobbles: true },
+    { frequency: 130, type: "triangle", level: 0.35, wobbles: false },
+  ] as const;
+  for (const voice of voices) {
     const tone = ctx.createOscillator();
-    tone.type = type;
-    tone.frequency.value = frequency;
-    depth.connect(tone.frequency);
-    tone.connect(low);
+    tone.type = voice.type;
+    tone.frequency.value = voice.frequency;
+    if (voice.wobbles) wobbleDepth.connect(tone.frequency);
+    const level = ctx.createGain();
+    level.gain.value = voice.level;
+    tone.connect(level).connect(soft);
     tone.start();
   }
   wobble.start();

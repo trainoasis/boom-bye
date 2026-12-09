@@ -85,7 +85,9 @@ export const loadTheme = async (id: ThemeId): Promise<Theme> => {
   };
 };
 
-// Swaps the page styles to this theme's CSS file, so menus restyle with the theme.
+// The menu and lobby keep the plain base look; a theme's CSS is only used during a game.
+export const clearThemeStyles = () => document.getElementById("theme-css")?.remove();
+
 export const applyThemeStyles = (theme: Theme) => {
   let link = document.getElementById("theme-css") as HTMLLinkElement | null;
   if (!theme.cssHref) {

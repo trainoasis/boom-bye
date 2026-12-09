@@ -8,7 +8,7 @@ import { renderLobby, type LobbyMessage } from "./lobby.ts";
 import { connectToRoom, hasSeatIn, type RoomConnection } from "./net.ts";
 import { createNetMatch } from "./netMatch.ts";
 import { createSound } from "./sound.ts";
-import { applyThemeStyles, loadTheme, type Theme } from "./theme.ts";
+import { applyThemeStyles, clearThemeStyles, loadTheme, type Theme } from "./theme.ts";
 import { renderThemePicker } from "./themePicker.ts";
 
 const NAME_KEY = "boom-bye:name";
@@ -50,9 +50,7 @@ const main = async () => {
   const pickTheme = (picked: Theme) => {
     theme = picked;
     localStorage.setItem(THEME_KEY, picked.id);
-    applyThemeStyles(picked);
   };
-  applyThemeStyles(theme);
   renderThemePicker(byId("themes"), themes, theme.id, pickTheme);
 
   const sound = createSound();
@@ -95,6 +93,7 @@ const main = async () => {
 
   const showMenu = (error: string | null = null) => {
     endGame();
+    clearThemeStyles();
     playOnlineButton.textContent = inviteRoom ? "Join the game" : "Play online";
     menuError.textContent = error ?? "";
     menuError.hidden = !error;
@@ -107,6 +106,7 @@ const main = async () => {
   const startLocalGame = (name: string, bots: number) => {
     endGame();
     sound.unlock();
+    applyThemeStyles(theme);
     showScreen(gameScreen);
     onLeave = () => showMenu();
     stopGame = runGameScreen(
@@ -138,12 +138,12 @@ const main = async () => {
     banner.hidden = true;
     inviteRoom = null;
     history.replaceState(null, "", location.pathname);
-    applyThemeStyles(theme);
     showMenu(error);
   };
 
   const showLobby = () => {
     endGame();
+    clearThemeStyles();
     showScreen(lobbyScreen);
     if (lobby) renderLobby(lobbyElements, lobby, seatId, themes);
   };
@@ -201,7 +201,6 @@ const main = async () => {
     lobbyElements.status.textContent = "Connecting…";
     renderThemePicker(byId("lobby-themes"), themes, myVote, (picked) => {
       myVote = picked.id;
-      applyThemeStyles(picked);
       connection?.send({ type: "vote", theme: picked.id });
     });
     connection = connectToRoom(

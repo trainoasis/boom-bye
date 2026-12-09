@@ -103,10 +103,17 @@ svg("item-bomb.svg", badge(RED) +
   `<path d="${egg(32, 16, 24, 31)}" fill="${RED}" stroke="${DARK_RED}" stroke-width="1.5"/>` +
   `<path d="M21 34q11 4 22 0" stroke="${CREAM}" stroke-width="2" fill="none"/><path d="M22 38.5l3-2 3 2 3-2 3 2 3-2 3 2 3-2" stroke="${GOLD}" stroke-width="1.4" fill="none"/>` +
   `<path d="M32 22l2.5 3-2.5 3-2.5-3z" fill="${CREAM}"/>`);
+// A layered folk flame: each colour is a smaller copy of the one behind it.
+const flame = (cx, top, w, h, colors) => colors.map((c, i) => {
+  const k = 1 - i * 0.28, ww = w * k, hh = h * k, t = top + h - hh, l = cx - ww / 2, r = cx + ww / 2, b = top + h;
+  return `<path d="M${cx} ${t}C${cx + ww * 0.15} ${t + hh * 0.25} ${r} ${t + hh * 0.38} ${r} ${t + hh * 0.66}C${r} ${b - hh * 0.08} ${cx + ww * 0.25} ${b} ${cx} ${b}C${cx - ww * 0.25} ${b} ${l} ${b - hh * 0.08} ${l} ${t + hh * 0.66}C${l} ${t + hh * 0.45} ${cx - ww * 0.28} ${t + hh * 0.4} ${cx - ww * 0.18} ${t + hh * 0.22}C${cx - ww * 0.08} ${t + hh * 0.34} ${cx - ww * 0.02} ${t + hh * 0.36} ${cx + ww * 0.02} ${t + hh * 0.3}C${cx - ww * 0.04} ${t + hh * 0.18} ${cx - ww * 0.02} ${t + hh * 0.08} ${cx} ${t}Z" fill="${c}"/>`;
+}).join("");
+// More fire: a kres, the midsummer bonfire.
 svg("item-fire.svg", badge("#e65100") +
-  `<path d="M24 23C18 31 20 46 34 52c6 2 8-2 4-6-8-6-8-16-6-22z" fill="#d32f2f" stroke="${DARK_RED}" stroke-width="1.5"/>` +
-  `<path d="M24.5 28c-2 6-1 13 4 18" stroke="#ff8a80" stroke-width="2" fill="none" stroke-linecap="round"/>` +
-  `<path d="M22 23q5-5 11 0z" fill="#388e3c"/><path d="M28 21q0-6 7-8" stroke="#2e7d32" stroke-width="3" fill="none" stroke-linecap="round"/>`);
+  `<path d="M15 51L49 41" stroke="#6b4226" stroke-width="7" stroke-linecap="round"/><path d="M15 41L49 51" stroke="#8b5a2b" stroke-width="7" stroke-linecap="round"/>` +
+  `<circle cx="15" cy="51" r="3.4" fill="#c49a6c" stroke="#6b4226"/><circle cx="49" cy="51" r="3.4" fill="#c49a6c" stroke="#6b4226"/>` +
+  flame(32, 11, 28, 35, [RED, "#f57c00", "#ffd23f"]) +
+  `<circle cx="20" cy="18" r="1.4" fill="#f57c00"/><circle cx="45" cy="15" r="1.2" fill="#ffd23f"/><circle cx="42" cy="22" r="1" fill="#f57c00"/>`);
 svg("item-speed.svg", badge("#6d4c2b") +
   `<path d="M27 17q-3-4 0-7M33 17q-3-4 0-7" stroke="#9e9e9e" stroke-width="1.8" fill="none" stroke-linecap="round"/>` +
   `<path d="M22 22h20l4 25q0 5-5 5H23q-5 0-5-5z" fill="#c9893a" stroke="#7a4a1a" stroke-width="2" stroke-linejoin="round"/>` +

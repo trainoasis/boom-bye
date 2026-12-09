@@ -59,9 +59,16 @@ const card = (color) =>
   `<rect x="5" y="5" width="54" height="54" rx="6" fill="${PAPER}" stroke="${color}" stroke-width="2.5"/>` +
   `<path d="M10 20h44M10 32h44M10 44h44" stroke="#a9c4e8" stroke-width="0.8"/><path d="M17 8v48" stroke="#e8a0a0" stroke-width="0.8"/>`;
 svg("item-bomb.svg", card(INK) + inkBottle(0.75, 8, 6));
+// More fire: an ink blot with arrows out in all four directions, like a longer blast.
+const arrow = (x1, y1, x2, y2) => {
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  const tip = (turn) => `${(x2 - 5 * Math.cos(a + turn)).toFixed(1)} ${(y2 - 5 * Math.sin(a + turn)).toFixed(1)}`;
+  return `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#5b46d1" stroke-width="3" stroke-linecap="round"/>` +
+    `<path d="M${tip(-0.5)}L${x2} ${y2}L${tip(0.5)}" stroke="#5b46d1" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+};
 svg("item-fire.svg", card("#6f5ae0") +
-  `<path d="M37 37l12 12" stroke="${BROWN}" stroke-width="6" stroke-linecap="round"/>` +
-  `<circle cx="28" cy="28" r="12" fill="#cfe9ff" fill-opacity="0.7" stroke="#5c3a1d" stroke-width="4"/><path d="M21 24q3-5 8-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`);
+  `<path d="M32 22c5 0 4 4 8 4s5 4 3 7 1 6-3 8-5 3-8 3-6-2-8-4-5-3-4-7 0-6 3-8 4-3 9-3z" fill="#2a1d7a"/><circle cx="29" cy="29" r="2.2" fill="#8f7cff"/>` +
+  arrow(32, 19, 32, 9) + arrow(32, 45, 32, 55) + arrow(19, 32, 9, 32) + arrow(45, 32, 55, 32));
 svg("item-speed.svg", card("#e94b3c") +
   `<path d="M4 28h7M2 34h9M5 40h6" stroke="${BROWN}" stroke-width="1.8" stroke-linecap="round"/>` +
   `<path d="M13 42q0-13 8-15l6 6q8 2 14 2q13 0 15 9v3H13z" fill="#e94b3c" stroke="#7a2a20" stroke-width="1.5" stroke-linejoin="round"/>` +
