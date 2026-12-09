@@ -54,7 +54,7 @@ interface Seat {
   ack: number;
   ticksWithoutInput: number;
   // What this seat's phone was last told about its player, so it hears only of changes.
-  toldAlive: boolean | null;
+  toldPlayer: string | null;
   lastChatAt: number;
 }
 
@@ -71,7 +71,7 @@ const mergePresses = (into: QueuedInput, from: QueuedInput) => {
   into.action ||= from.action;
 };
 
-const freshInput = () => ({ queue: [] as QueuedInput[], dir: null, lastSeq: -1, ack: -1, ticksWithoutInput: 0, toldAlive: null });
+const freshInput = () => ({ queue: [] as QueuedInput[], dir: null, lastSeq: -1, ack: -1, ticksWithoutInput: 0, toldPlayer: null });
 
 export interface Room {
   code: string;
@@ -124,10 +124,11 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
     for (const screen of screens) screen.send(text, true);
     for (const s of seats) {
       if (s.matchId === null || !s.controller || !s.conn) continue;
-      const alive = match.round.players[s.matchId].alive;
-      if (alive === s.toldAlive) continue;
-      s.toldAlive = alive;
-      send(s.conn, { type: "alive", alive });
+      const { alive, special } = match.round.players[s.matchId];
+      const told = JSON.stringify([alive, special]);
+      if (told === s.toldPlayer) continue;
+      s.toldPlayer = told;
+      send(s.conn, { type: "player", alive, special });
     }
   };
 

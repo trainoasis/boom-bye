@@ -8,11 +8,12 @@ export interface TouchPad {
 }
 
 // One finger on the pad steers by where it is from the middle, so it can slide from one
-// direction to the next without lifting. The bomb button takes a second finger.
-export const createTouchPad = (pad: HTMLElement, bomb: HTMLElement): TouchPad => {
+// direction to the next without lifting. The bomb and action buttons take a second finger.
+export const createTouchPad = (pad: HTMLElement, bomb: HTMLElement, action: HTMLButtonElement): TouchPad => {
   let finger: number | null = null;
   let dir: Dir | null = null;
   let bombQueued = false;
+  let actionQueued = false;
 
   const setDir = (next: Dir | null) => {
     dir = next;
@@ -50,6 +51,14 @@ export const createTouchPad = (pad: HTMLElement, bomb: HTMLElement): TouchPad =>
     navigator.vibrate?.(25);
   };
   const onBombUp = () => bomb.classList.remove("is-pressed");
+  const onActionDown = (e: PointerEvent) => {
+    e.preventDefault();
+    if (action.disabled) return;
+    actionQueued = true;
+    action.classList.add("is-pressed");
+    navigator.vibrate?.(25);
+  };
+  const onActionUp = () => action.classList.remove("is-pressed");
   const noMenu = (e: Event) => e.preventDefault();
 
   pad.addEventListener("pointerdown", onPadDown);
@@ -60,22 +69,29 @@ export const createTouchPad = (pad: HTMLElement, bomb: HTMLElement): TouchPad =>
   bomb.addEventListener("pointerup", onBombUp);
   bomb.addEventListener("pointercancel", onBombUp);
   bomb.addEventListener("pointerleave", onBombUp);
+  action.addEventListener("pointerdown", onActionDown);
+  action.addEventListener("pointerup", onActionUp);
+  action.addEventListener("pointercancel", onActionUp);
+  action.addEventListener("pointerleave", onActionUp);
   // A long press would otherwise open the phone's text or image menu.
   pad.addEventListener("contextmenu", noMenu);
   bomb.addEventListener("contextmenu", noMenu);
+  action.addEventListener("contextmenu", noMenu);
 
   const release = () => {
     finger = null;
     setDir(null);
     bombQueued = false;
+    actionQueued = false;
     bomb.classList.remove("is-pressed");
+    action.classList.remove("is-pressed");
   };
 
   return {
     read: () => {
-      // The phone has no action button yet.
-      const input = { dir, bomb: bombQueued, action: false };
+      const input = { dir, bomb: bombQueued, action: actionQueued };
       bombQueued = false;
+      actionQueued = false;
       return input;
     },
     release,
@@ -89,8 +105,13 @@ export const createTouchPad = (pad: HTMLElement, bomb: HTMLElement): TouchPad =>
       bomb.removeEventListener("pointerup", onBombUp);
       bomb.removeEventListener("pointercancel", onBombUp);
       bomb.removeEventListener("pointerleave", onBombUp);
+      action.removeEventListener("pointerdown", onActionDown);
+      action.removeEventListener("pointerup", onActionUp);
+      action.removeEventListener("pointercancel", onActionUp);
+      action.removeEventListener("pointerleave", onActionUp);
       pad.removeEventListener("contextmenu", noMenu);
       bomb.removeEventListener("contextmenu", noMenu);
+      action.removeEventListener("contextmenu", noMenu);
     },
   };
 };

@@ -30,8 +30,8 @@ levels from an existing game.
     player by replaying unacknowledged inputs with `movePlayer`. Movement must stay exactly the
     same on server and browser, so keep `movement.ts` free of anything only one side has.
     `lobby.ts` draws the lobby. `controller.ts` is the phone controller (`?pad=<room>`), with
-    the touch d-pad in `touchPad.ts`. It gets no game states, only an `alive` message when its
-    player dies or comes back. `qrCanvas.ts` draws the lobby's QR code for the phone link. A big screen (`?screen=<room>`) runs the normal game
+    the touch d-pad in `touchPad.ts`. It gets no game states, only a `player` message when its
+    player dies, comes back, or picks up or loses a special. `qrCanvas.ts` draws the lobby's QR code for the phone link. A big screen (`?screen=<room>`) runs the normal game
     screen with no player of its own (`localId` is null). `chat.ts` is the in-game chat box (online games only); the
     server keeps the match's chat and forgets it when the match ends.
 - `src/net/protocol.ts` defines every message between browser and server and checks what
