@@ -59,7 +59,9 @@ export const renderLobby = (els: LobbyElements, lobby: LobbyMessage, viewer: Lob
       );
     }),
   );
-  els.status.textContent = lobbyStatus(lobby, viewer);
+  // The first sentence says what the room waits for; anything after it is a smaller hint.
+  const [headline, ...hint] = lobbyStatus(lobby, viewer).split(/(?<=\.) /);
+  els.status.replaceChildren(headline, ...(hint.length > 0 ? [h("span", "lobby-status-hint", hint.join(" "))] : []));
   const me = lobby.seats.find((s) => s.id === viewer);
   els.ready.textContent = me?.ready ? "Not ready" : "I'm ready";
   els.ready.classList.toggle("primary", !me?.ready);
