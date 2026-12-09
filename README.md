@@ -25,8 +25,8 @@ Needs Node 22.18 or newer: the server runs its TypeScript files directly, with n
   other opens the room link.
 - **Phones.** `npm run dev -- --host` lets other devices on your Wi-Fi reach the dev server.
   Open the game on the computer by the **Network** address Vite prints (not `localhost`), or
-  the phone link and QR code will point the phone at itself. Then pick **Big screen, phones as
-  controllers** and scan the QR code. On macOS, allow `node` through the firewall if asked.
+  the phone link and QR code will point the phone at itself. Then pick **Open big screen** and scan
+  the QR code. On macOS, allow `node` through the firewall if asked.
 - **Rare things.** To reach a feature quickly, raise its number in the constants files and set
   it back before committing. For example, `SPECIALS_PER_MAP` in `src/game/constants.ts` puts
   more specials (such as kick) on each map.
@@ -96,7 +96,10 @@ Move with the arrow keys or WASD. Drop a bomb with Space. Use your special with 
 
 ## Online play
 
-- **Play online** creates a room. Its link (`?room=abc123`) is shown in the lobby to send to
+- The menu has three modes: **Vs bots** (just you, on this computer), **Online** (you play on
+  this computer and friends join) and **Big screen** (this screen only shows the game).
+  Opening a room link shows only your name, the theme vote and **Join room**.
+- **Create room** (Online) makes a room. Its link (`?room=abc123`) is shown in the lobby to send to
   friends. Up to 8 players.
 - **Two links per room.** `?room=abc123` opens the game to play in a browser. `?pad=abc123`
   turns a phone into a controller: a d-pad, a bomb button and a special button (it lights up
@@ -104,9 +107,9 @@ Move with the arrow keys or WASD. Drop a bomb with Space. Use your special with 
   lobby. A phone shows no board, so it needs a screen everyone can see. It says
   "You're out!" (and vibrates, where the phone can) when its player dies. The lobby shows the
   phone link as a QR code too, so a phone can join by scanning it.
-- **Big screen, phones as controllers** on the menu makes that screen: a room where this
-  browser takes no seat and only shows the lobby and the game (`?screen=abc123`, so a refresh
-  reconnects it). Everyone joins with the phone link. Browser players and phone players can
+- **Open big screen** (Big screen) makes a room where this browser takes no seat and only
+  shows the lobby and the game (`?screen=abc123`, so a refresh reconnects it). Players join
+  with the phone link or the room link. Browser players and phone players can
   mix in one room. The big screen can switch bots on or off but doesn't vote or chat.
 - **Bots fill the room up to 4 players** by default, so two friends play with two bots. Anyone
   can untick "Fill up to 4 players with bots" in the lobby for a plain 1 vs 1 (or 3 people

@@ -1,13 +1,13 @@
 /* Look-and-feel knobs. A theme's own CSS file (theme.json "css") can override any of these. */
 :root {
-  --bb-bg: #141722;
-  --bb-panel: #1f2433;
-  --bb-panel-border: #30374b;
+  --bb-bg: #1b1033;
+  --bb-panel: #2a1a4a;
+  --bb-panel-border: #4a3380;
   --bb-field-bg: var(--bb-bg);
-  --bb-text: #f1f3f9;
-  --bb-muted: #9aa3b8;
-  --bb-accent: #ffb020;
-  --bb-accent-text: #1a1206;
+  --bb-text: #f6f0ff;
+  --bb-muted: #b9a8dc;
+  --bb-accent: #ff4fa3;
+  --bb-accent-text: #2b0518;
   --bb-danger: #e5484d;
   --bb-ready: #2e9e5b;
   --bb-gold: #f5c542;
@@ -88,14 +88,16 @@ body {
 
 .menu {
   position: relative;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  /* "safe" keeps the top reachable when the menu is taller than a phone screen. */
+  justify-content: safe center;
   gap: 20px;
-  padding: 20px;
+  padding: 20px 20px 10px;
 }
 
 /* A dark outline keeps the logo readable over the explosion. */
@@ -109,8 +111,31 @@ body {
     0 0 30px rgba(0, 0, 0, 0.6);
 }
 
+/* The two auto margins share the spare height: the menu stays near the middle and the credit
+   line sits at the bottom. With no spare height (a phone) the credit just follows the menu. */
+#menu .logo {
+  margin-top: auto;
+}
+
 #menu > .muted {
   text-shadow: 0 1px 3px #000;
+}
+
+.menu-credit a {
+  color: inherit;
+  text-underline-offset: 2px;
+}
+
+.menu-credit a:hover {
+  color: var(--bb-text);
+}
+
+.menu-credit {
+  margin: auto 0 0;
+  text-align: center;
+  color: var(--bb-muted);
+  opacity: 0.6;
+  font-size: 12px;
 }
 
 /* The explosion behind the start menu: far away on the left, standing on the horizon. The
@@ -172,14 +197,75 @@ body {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  width: min(820px, 100%);
+}
+
+.menu-form.is-invite {
   width: min(460px, 100%);
+}
+
+.menu-you {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.menu-form.is-invite .menu-you {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.menu-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.menu-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 2px solid var(--bb-panel-border);
+  border-radius: calc(var(--bb-radius) * 0.75);
+}
+
+.menu-mode h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+/* The text grows so the buttons line up along the bottom of all three cards. */
+.menu-mode p {
+  flex: 1;
+  margin: 0;
+  color: var(--bb-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.menu-form .menu-inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.menu-inline select {
+  flex: 1;
+}
+
+@media (max-width: 760px) {
+  .menu-you,
+  .menu-modes {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* The browser's own arrow sits on the very edge, so draw one with room around it. */
 .menu-form select {
   appearance: none;
   padding-right: 44px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%239aa3b8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23b9a8dc' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 16px center;
   cursor: pointer;

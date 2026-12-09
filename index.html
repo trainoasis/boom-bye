@@ -13,36 +13,50 @@
         <img class="menu-hills" src="/menu-hills.svg" alt="" aria-hidden="true" />
         <h1 class="logo">Boom Bye</h1>
         <form id="menu-form" class="panel menu-form">
-          <label>
-            <span>Your name</span>
-            <input id="name" required autocomplete="nickname" spellcheck="false" />
-          </label>
-          <label>
-            <span>Bots</span>
-            <select id="bots">
-              <option value="1">1</option>
-              <option value="2">2</option>
-              <option value="3">3</option>
-              <option value="4">4</option>
-              <option value="5">5</option>
-              <option value="6">6</option>
-              <option value="7">7</option>
-            </select>
-          </label>
-          <fieldset class="theme-picker">
-            <legend>Theme</legend>
-            <div id="themes" class="theme-options"></div>
-          </fieldset>
-          <p id="menu-error" class="menu-error" role="alert" hidden></p>
-          <div class="menu-actions">
-            <button type="submit" id="play-online" class="btn primary">Play online</button>
-            <button type="submit" id="play-bots" class="btn">Play vs bots</button>
+          <div class="menu-you">
+            <label>
+              <span>Your name</span>
+              <input id="name" required autocomplete="nickname" spellcheck="false" />
+            </label>
+            <fieldset class="theme-picker">
+              <legend>Theme</legend>
+              <div id="themes" class="theme-options"></div>
+            </fieldset>
           </div>
-          <button type="button" id="play-screen" class="btn" title="This screen shows the game; everyone plays with their phone">
-            Big screen, phones as controllers
-          </button>
+          <p id="menu-error" class="menu-error" role="alert" hidden></p>
+          <div id="menu-modes" class="menu-modes">
+            <section class="menu-mode">
+              <h2>Vs bots</h2>
+              <p>Just you, on this computer.</p>
+              <label class="menu-inline">
+                <span>Bots</span>
+                <select id="bots">
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                </select>
+              </label>
+              <button type="submit" id="play-bots" class="btn">Play vs bots</button>
+            </section>
+            <section class="menu-mode">
+              <h2>Online</h2>
+              <p>You play on this computer. Friends join with the link, on a computer or phone.</p>
+              <button type="submit" id="play-online" class="btn primary">Create room</button>
+            </section>
+            <section class="menu-mode">
+              <h2>Big screen</h2>
+              <p>This screen shows the game for everyone. Players join on phones or other computers.</p>
+              <button type="button" id="play-screen" class="btn">Open big screen</button>
+            </section>
+          </div>
+          <button type="submit" id="join-room" class="btn primary" hidden>Join room</button>
         </form>
         <p class="muted">Move with the arrow keys or WASD. Drop a bomb with Space. Use your special with E. Mute with M. Chat with Enter in online games.</p>
+        <p class="menu-credit">vibecoded by <a href="https://github.com/trainoasis" target="_blank" rel="noopener">trainoasis</a> with ❤️</p>
       </section>
 
       <section id="lobby" class="screen menu" hidden>
