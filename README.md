@@ -19,6 +19,18 @@ npm start          # production: serves dist/ and runs online rooms (PORT, defau
 
 Needs Node 22.18 or newer: the server runs its TypeScript files directly, with no build step.
 
+### Testing locally
+
+- **Online play on one computer.** Open the dev URL in two browser tabs: one makes a room, the
+  other opens the room link.
+- **Phones.** `npm run dev -- --host` lets other devices on your Wi-Fi reach the dev server.
+  Open the game on the computer by the **Network** address Vite prints (not `localhost`), or
+  the phone link and QR code will point the phone at itself. Then pick **Big screen, phones as
+  controllers** and scan the QR code. On macOS, allow `node` through the firewall if asked.
+- **Rare things.** To reach a feature quickly, raise its number in the constants files and set
+  it back before committing. For example, `SPECIALS_PER_MAP` in `src/game/constants.ts` puts
+  more specials (such as kick) on each map.
+
 ### With Docker
 
 The image holds everything (Node, the built game, the server), so any host that can run a
