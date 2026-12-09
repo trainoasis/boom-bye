@@ -1,14 +1,16 @@
 import "./style.css";
 import { FILL_WITH_BOTS_TO, MAX_NAME_LENGTH } from "../net/constants.ts";
-import { isRoomCode, THEME_IDS, type ErrorCode, type ServerMessage, type ThemeId } from "../net/protocol.ts";
+import { isRoomCode, THEME_IDS, type ServerMessage, type ThemeId } from "../net/protocol.ts";
 import { createChat } from "./chat.ts";
+import { runController } from "./controller.ts";
 import { byId } from "./dom.ts";
 import { runGameScreen } from "./gameScreen.ts";
 import { SPEAKER_OFF, SPEAKER_ON } from "./icons.ts";
 import { createLocalMatch } from "./localMatch.ts";
-import { renderLobby, type LobbyMessage } from "./lobby.ts";
-import { connectToRoom, hasSeatIn, type RoomConnection } from "./net.ts";
+import { renderLobby, type LobbyMessage, type LobbyViewer } from "./lobby.ts";
+import { connectToRoom, ERROR_TEXT, hasSeatIn, type RoomConnection, type RoomTarget } from "./net.ts";
 import { createNetMatch } from "./netMatch.ts";
+import { drawQrCode } from "./qrCanvas.ts";
 import { createSound } from "./sound.ts";
 import { applyThemeStyles, clearThemeStyles, loadTheme, type Theme } from "./theme.ts";
 import { renderThemePicker } from "./themePicker.ts";
@@ -16,14 +18,6 @@ import { renderThemePicker } from "./themePicker.ts";
 const NAME_KEY = "boom-bye:name";
 const BOTS_KEY = "boom-bye:bots";
 const THEME_KEY = "boom-bye:theme";
-
-const ERROR_TEXT: Record<ErrorCode, string> = {
-  "room-not-found": "That game doesn't exist any more. Start a new one.",
-  "room-full": "That game is full (8 players).",
-  "server-full": "The server is busy right now. Try again in a minute.",
-  replaced: "You opened this game in another tab, so this tab left it.",
-  "room-closed": "Something went wrong and the game was closed. Start a new one.",
-};
 
 const menuScreen = byId("menu");
 const lobbyScreen = byId("lobby");
@@ -36,6 +30,7 @@ const playOnlineButton = byId<HTMLButtonElement>("play-online");
 const leaveButton = byId<HTMLButtonElement>("leave");
 const muteButton = byId<HTMLButtonElement>("mute");
 const roomLink = byId<HTMLInputElement>("room-link");
+const padLink = byId<HTMLInputElement>("pad-link");
 const readyButton = byId<HTMLButtonElement>("ready");
 const banner = byId("connection-banner");
 const gameElements = { canvas: byId<HTMLCanvasElement>("board"), hud: byId("hud"), powers: byId("powers"), overlay: byId("overlay") };
@@ -48,6 +43,11 @@ const main = async () => {
   const themes = await Promise.all(THEME_IDS.map(loadTheme));
   const themeById = (id: string | null) => themes.find((t) => t.id === id);
   const params = new URLSearchParams(location.search);
+  const padRoom = params.get("pad");
+  if (padRoom && isRoomCode(padRoom)) {
+    runController(padRoom, themes);
+    return;
+  }
   let theme: Theme = themeById(params.get("theme")) ?? themeById(localStorage.getItem(THEME_KEY)) ?? themes[0];
   const pickTheme = (picked: Theme) => {
     theme = picked;
@@ -126,6 +126,9 @@ const main = async () => {
 
   let connection: RoomConnection | null = null;
   let seatId: number | null = null;
+  // This browser is a big screen: it shows the room and plays no part in it.
+  let screenMode = false;
+  const viewer = (): LobbyViewer => (screenMode ? "screen" : (seatId ?? -1));
   let lobby: LobbyMessage | null = null;
   let netMatch: ReturnType<typeof createNetMatch> | null = null;
   let matchTheme: Theme = theme;
@@ -146,6 +149,7 @@ const main = async () => {
     netMatch = null;
     lobby = null;
     seatId = null;
+    screenMode = false;
     banner.hidden = true;
     inviteRoom = null;
     history.replaceState(null, "", location.pathname);
@@ -157,25 +161,39 @@ const main = async () => {
     chat.close();
     clearThemeStyles();
     showScreen(lobbyScreen);
-    if (lobby) renderLobby(lobbyElements, lobby, seatId, themes);
+    if (lobby) renderLobby(lobbyElements, lobby, viewer(), themes);
+  };
+
+  // The page's own address, and the two links that let others into the room.
+  const showRoom = (room: string, own: string) => {
+    const url = new URL(location.href);
+    url.search = `?room=${room}`;
+    roomLink.value = url.href;
+    url.search = `?pad=${room}`;
+    padLink.value = url.href;
+    drawQrCode(byId<HTMLCanvasElement>("pad-qr"), url.href);
+    url.search = `?${own}=${room}`;
+    history.replaceState(null, "", url);
   };
 
   const onMessage = (msg: ServerMessage) => {
     switch (msg.type) {
-      case "welcome": {
+      case "welcome":
         seatId = msg.seatId;
-        const url = new URL(location.href);
-        url.search = `?room=${msg.room}`;
-        history.replaceState(null, "", url);
-        roomLink.value = url.href;
+        showRoom(msg.room, "room");
         return;
-      }
+      case "watching":
+        showRoom(msg.room, "screen");
+        return;
       case "lobby": {
         lobby = msg;
         const me = msg.seats.find((s) => s.id === seatId);
-        if (msg.playing && me?.inGame) return;
+        if (msg.playing && (screenMode || me?.inGame)) {
+          if (!lobbyScreen.hidden) renderLobby(lobbyElements, msg, viewer(), themes);
+          return;
+        }
         if (!lobbyScreen.hidden || stopGame) showLobby();
-        else renderLobby(lobbyElements, msg, seatId, themes);
+        else renderLobby(lobbyElements, msg, viewer(), themes);
         return;
       }
       case "start": {
@@ -183,7 +201,7 @@ const main = async () => {
         const send = (m: Parameters<RoomConnection["send"]>[0]) => connection?.send(m);
         netMatch = createNetMatch(msg.players, msg.you, send);
         matchTheme = themeById(msg.theme) ?? themes[0];
-        chat.open(msg.players, matchTheme);
+        if (msg.you !== null) chat.open(msg.players, matchTheme);
         return;
       }
       case "state": {
@@ -207,27 +225,39 @@ const main = async () => {
     }
   };
 
-  const goOnline = (name: string) => {
+  const connect = (target: RoomTarget) => {
     sound.unlock();
-    myVote = theme.id;
+    screenMode = target.role === "screen";
     roomLink.value = "";
+    padLink.value = "";
     lobby = null;
     lobbyElements.seats.replaceChildren();
+    readyButton.hidden = screenMode;
+    byId("lobby-vote").hidden = screenMode;
+    byId("lobby-panel").classList.toggle("is-screen", screenMode);
     showLobby();
     lobbyElements.status.textContent = "Connecting…";
+    connection = connectToRoom(target, {
+      onMessage,
+      onStatus: (status) => {
+        banner.hidden = status !== "reconnecting";
+      },
+    });
+  };
+
+  const goOnline = (name: string) => {
+    myVote = theme.id;
     renderThemePicker(byId("lobby-themes"), themes, myVote, (picked) => {
       myVote = picked.id;
       connection?.send({ type: "vote", theme: picked.id });
     });
-    connection = connectToRoom(
-      { room: inviteRoom, name, vote: theme.id },
-      {
-        onMessage,
-        onStatus: (status) => {
-          banner.hidden = status !== "reconnecting";
-        },
-      },
-    );
+    connect({ role: "player", room: inviteRoom, name, vote: theme.id });
+  };
+
+  // Opened without a click (a refresh of the big screen), sound waits for the first one.
+  const goScreen = (room: string | null) => {
+    window.addEventListener("pointerdown", () => sound.unlock(), { once: true });
+    connect({ role: "screen", room });
   };
 
   readyButton.addEventListener("click", () => {
@@ -235,10 +265,19 @@ const main = async () => {
     if (me) connection?.send({ type: "ready", ready: !me.ready });
   });
   byId("lobby-leave").addEventListener("click", () => leaveOnline());
-  byId("copy-link").addEventListener("click", () => {
-    roomLink.select();
-    void navigator.clipboard?.writeText(roomLink.value);
-  });
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy]")) {
+    const input = byId<HTMLInputElement>(button.dataset.copy ?? "");
+    button.addEventListener("click", () => {
+      input.select();
+      // The clipboard API only exists on https and localhost. Opened by a local network address
+      // (to test with phones), only the old copy command works.
+      const copied = window.isSecureContext ? navigator.clipboard.writeText(input.value) : Promise.reject();
+      copied.catch(() => document.execCommand("copy"));
+      button.textContent = "Copied";
+      setTimeout(() => (button.textContent = "Copy"), 1500);
+    });
+  }
+  byId("play-screen").addEventListener("click", () => goScreen(null));
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -252,7 +291,9 @@ const main = async () => {
 
   // A refresh mid-game drops you straight back into your seat.
   const savedName = localStorage.getItem(NAME_KEY);
-  if (inviteRoom && savedName && hasSeatIn(inviteRoom)) goOnline(savedName);
+  const screenRoom = params.get("screen");
+  if (screenRoom && isRoomCode(screenRoom)) goScreen(screenRoom);
+  else if (inviteRoom && savedName && hasSeatIn(inviteRoom)) goOnline(savedName);
   else showMenu();
 };
 

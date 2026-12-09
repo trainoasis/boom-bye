@@ -38,20 +38,34 @@
             <button type="submit" id="play-online" class="btn primary">Play online</button>
             <button type="submit" id="play-bots" class="btn">Play vs bots</button>
           </div>
+          <button type="button" id="play-screen" class="btn" title="This screen shows the game; everyone plays with their phone">
+            Big screen, phones as controllers
+          </button>
         </form>
         <p class="muted">Move with the arrow keys or WASD. Drop a bomb with Space. Use your special with E. Mute with M. Chat with Enter in online games.</p>
       </section>
 
       <section id="lobby" class="screen menu" hidden>
         <h1 class="logo">Boom Bye</h1>
-        <div class="panel lobby-panel">
+        <div id="lobby-panel" class="panel lobby-panel">
           <label class="share">
-            <span>Send this link to your friends</span>
+            <span>Play on a computer</span>
             <span class="share-row">
               <input id="room-link" readonly />
-              <button id="copy-link" type="button" class="btn">Copy</button>
+              <button type="button" class="btn" data-copy="room-link">Copy</button>
             </span>
           </label>
+          <div class="share-phone">
+            <label class="share">
+              <span>Play with your phone as the controller</span>
+              <span class="share-row">
+                <input id="pad-link" readonly />
+                <button type="button" class="btn" data-copy="pad-link">Copy</button>
+              </span>
+              <span class="muted">Or scan the code with your phone's camera.</span>
+            </label>
+            <canvas id="pad-qr" class="pad-qr" aria-label="QR code for the phone controller link"></canvas>
+          </div>
           <h2>Players</h2>
           <ol id="lobby-seats" class="lobby-seats"></ol>
           <label class="bots-toggle">
@@ -59,13 +73,50 @@
             <span id="lobby-bots-label">Fill up with bots</span>
           </label>
           <p id="lobby-status" class="lobby-status" aria-live="polite"></p>
-          <fieldset class="theme-picker">
+          <fieldset id="lobby-vote" class="theme-picker">
             <legend>Vote for a theme</legend>
             <div id="lobby-themes" class="theme-options"></div>
           </fieldset>
           <div class="menu-actions">
             <button id="ready" type="button" class="btn primary ready-button">I'm ready</button>
             <button id="lobby-leave" type="button" class="btn">Leave</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="pad" class="screen pad" hidden>
+        <form id="pad-join" class="panel pad-panel">
+          <h1 class="logo">Boom Bye</h1>
+          <label class="pad-field">
+            <span>Your name</span>
+            <input id="pad-name" required autocomplete="nickname" spellcheck="false" />
+          </label>
+          <p id="pad-error" class="menu-error" role="alert" hidden></p>
+          <button type="submit" class="btn primary">Join</button>
+        </form>
+        <div id="pad-lobby" class="panel pad-panel" hidden>
+          <p id="pad-me" class="pad-me"></p>
+          <p id="pad-status" class="lobby-status" aria-live="polite"></p>
+          <fieldset class="theme-picker">
+            <legend>Vote for a theme</legend>
+            <div id="pad-themes" class="theme-options"></div>
+          </fieldset>
+          <div class="menu-actions">
+            <button id="pad-ready" type="button" class="btn primary">I'm ready</button>
+            <button id="pad-leave" type="button" class="btn">Leave</button>
+          </div>
+        </div>
+        <div id="pad-game" class="pad-game" hidden>
+          <p id="pad-player" class="pad-me"></p>
+          <p id="pad-out" class="pad-out" role="status" hidden>You're out! Back in next round.</p>
+          <div class="pad-controls">
+            <div id="pad-dpad" class="pad-dpad" aria-label="Move">
+              <span class="pad-arrow up"></span>
+              <span class="pad-arrow right"></span>
+              <span class="pad-arrow down"></span>
+              <span class="pad-arrow left"></span>
+            </div>
+            <button id="pad-bomb" type="button" class="pad-bomb">Bomb</button>
           </div>
         </div>
       </section>

@@ -86,6 +86,15 @@ Move with the arrow keys or WASD. Drop a bomb with Space. Use your special with 
 
 - **Play online** creates a room. Its link (`?room=abc123`) is shown in the lobby to send to
   friends. Up to 8 players.
+- **Two links per room.** `?room=abc123` opens the game to play in a browser. `?pad=abc123`
+  turns a phone into a controller: a d-pad and a bomb button, plus "I'm ready" and the theme
+  vote in the lobby. It has no button for specials (such as kick) yet. A phone shows no board, so it needs a screen everyone can see. It says
+  "You're out!" (and vibrates, where the phone can) when its player dies. The lobby shows the
+  phone link as a QR code too, so a phone can join by scanning it.
+- **Big screen, phones as controllers** on the menu makes that screen: a room where this
+  browser takes no seat and only shows the lobby and the game (`?screen=abc123`, so a refresh
+  reconnects it). Everyone joins with the phone link. Browser players and phone players can
+  mix in one room. The big screen can switch bots on or off but doesn't vote or chat.
 - **Bots fill the room up to 4 players** by default, so two friends play with two bots. Anyone
   can untick "Fill up to 4 players with bots" in the lobby for a plain 1 vs 1 (or 3 people
   without bots). With 4 or more people no bots join. The server runs the bots.

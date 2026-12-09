@@ -35,7 +35,7 @@ export const createMatchSounds = (
   };
 
   // localId is the player whose walking you hear; nobody else's walking makes a sound.
-  return (m: MatchState, localId: number) => {
+  return (m: MatchState, localId: number | null) => {
     const s = m.round;
     if (s !== round) {
       round = s;
@@ -63,8 +63,8 @@ export const createMatchSounds = (
     const died = s.players.filter((p) => alive[p.id] && !p.alive);
     for (const p of died.slice(0, MAX_WAILS)) sound.death(panAt(s, p.x), p.id);
 
-    const me = s.players[localId];
-    const before = positions[localId];
+    const me = localId === null ? undefined : s.players[localId];
+    const before = localId === null ? undefined : positions[localId];
     const moving = Boolean(me?.alive && me.moving && m.phase === "playing");
     if (walk === "hover") {
       setHover(moving, me ? panAt(s, me.x) : 0);

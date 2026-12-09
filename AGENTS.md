@@ -1,7 +1,8 @@
 # Working on Boom Bye
 
-A browser bomb-maze party game for up to 8 players. TypeScript, Vite, canvas 2D, no runtime
-dependencies. Everything is original: name, art, maps and code. Never copy assets, names or
+A browser bomb-maze party game for up to 8 players. TypeScript, Vite, canvas 2D. The only
+runtime dependencies are `ws` (the server's WebSocket) and `uqr` (QR codes in the lobby).
+Everything is original: name, art, maps and code. Never copy assets, names or
 levels from an existing game.
 
 ## Layout
@@ -28,11 +29,14 @@ levels from an existing game.
     server snapshots into the same `MatchSession` the bot game uses, and predicts your own
     player by replaying unacknowledged inputs with `movePlayer`. Movement must stay exactly the
     same on server and browser, so keep `movement.ts` free of anything only one side has.
-    `lobby.ts` draws the lobby. `chat.ts` is the in-game chat box (online games only); the
+    `lobby.ts` draws the lobby. `controller.ts` is the phone controller (`?pad=<room>`), with
+    the touch d-pad in `touchPad.ts`. It gets no game states, only an `alive` message when its
+    player dies or comes back. `qrCanvas.ts` draws the lobby's QR code for the phone link. A big screen (`?screen=<room>`) runs the normal game
+    screen with no player of its own (`localId` is null). `chat.ts` is the in-game chat box (online games only); the
     server keeps the match's chat and forgets it when the match ends.
 - `src/net/protocol.ts` defines every message between browser and server and checks what
   browsers send. Snapshots leave out what players shouldn't see (items under blocks, the seed).
-- `server/` runs online rooms: `room.ts` (seats, ready, votes, the match loop; no sockets, so it
+- `server/` runs online rooms: `room.ts` (seats, big screens, ready, votes, the match loop; no sockets, so it
   is tested with fake connections), `socket.ts` (the `/ws` WebSocket, limits, heartbeat),
   `main.ts` (production server). In development a Vite plugin in `vite.config.ts` runs the
   same rooms inside `npm run dev`.

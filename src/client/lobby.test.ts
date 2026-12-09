@@ -9,6 +9,7 @@ const seat = (id: number, name: string, extra: Partial<LobbySeat> = {}): LobbySe
   vote: null,
   connected: true,
   inGame: false,
+  controller: false,
   ...extra,
 });
 

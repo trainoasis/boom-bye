@@ -17,6 +17,10 @@ export const BOMB_KEYS = ["Space"];
 // Uses the special you hold (such as kick). The first key is the one the game shows.
 export const ACTION_KEYS = ["KeyE"];
 
+// A finger this close to the middle of the phone's d-pad (as a share of its width) means
+// "stand still".
+export const DEAD_ZONE = 0.12;
+
 // --- Game loop
 
 // After a pause (a hidden tab), the game catches up at most this much time.

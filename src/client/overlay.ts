@@ -14,7 +14,7 @@ export interface OverlayActions {
 export const createOverlay = (root: HTMLElement, theme: Theme, actions: OverlayActions) => {
   let shown = "";
 
-  const nameTag = (m: MatchState, id: number, localId: number) => {
+  const nameTag = (m: MatchState, id: number, localId: number | null) => {
     const player = m.players[id];
     const tag = h(
       "span",
@@ -28,7 +28,7 @@ export const createOverlay = (root: HTMLElement, theme: Theme, actions: OverlayA
 
   const byPlace = (standings: Standing[]) => [...standings].sort((a, b) => a.place - b.place || a.id - b.id);
 
-  const roundResults = (m: MatchState, localId: number) =>
+  const roundResults = (m: MatchState, localId: number | null) =>
     h(
       "div",
       "panel results",
@@ -49,7 +49,7 @@ export const createOverlay = (root: HTMLElement, theme: Theme, actions: OverlayA
       h("p", "muted", "Next round starting soon…"),
     );
 
-  const podium = (m: MatchState, localId: number) => {
+  const podium = (m: MatchState, localId: number | null) => {
     const standings = byPlace(m.standings ?? []);
     const step = (place: number) =>
       h(
@@ -86,7 +86,7 @@ export const createOverlay = (root: HTMLElement, theme: Theme, actions: OverlayA
     );
   };
 
-  const contentFor = (m: MatchState, localId: number): [string, Node | null] => {
+  const contentFor = (m: MatchState, localId: number | null): [string, Node | null] => {
     switch (m.phase) {
       case "countdown": {
         const n = Math.ceil(m.phaseTicksLeft / TICK_RATE);

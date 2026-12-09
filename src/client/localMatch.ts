@@ -12,7 +12,8 @@ export interface MatchView {
   match: MatchState;
   prev: Point[] | null;
   alpha: number;
-  localId: number;
+  // Null on a big screen, which has no player of its own.
+  localId: number | null;
 }
 
 export interface MatchSession {

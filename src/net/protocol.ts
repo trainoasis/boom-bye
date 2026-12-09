@@ -15,7 +15,11 @@ const MAX_SEQ = 2 ** 31 - 1;
 
 export type ClientMessage =
   | { type: "create"; name: string; vote: ThemeId | null }
-  | { type: "join"; room: string; name: string; token: string | null; vote: ThemeId | null }
+  // `controller` is a phone used as a gamepad: it plays, but the game is shown on a big screen.
+  | { type: "join"; room: string; name: string; token: string | null; vote: ThemeId | null; controller: boolean }
+  // A big screen that shows the room to everyone in it and plays no part. `room` is null to
+  // create a new room.
+  | { type: "screen"; room: string | null }
   | { type: "ready"; ready: boolean }
   | { type: "vote"; theme: ThemeId }
   | { type: "bots"; on: boolean }
@@ -40,6 +44,7 @@ export interface LobbySeat {
   connected: boolean;
   // False for someone who joined while a game was on and waits for the next one.
   inGame: boolean;
+  controller: boolean;
 }
 
 // Every error is final: the browser stops trying to reconnect.
@@ -48,9 +53,13 @@ export type ErrorCode = "room-not-found" | "room-full" | "server-full" | "replac
 
 export type ServerMessage =
   | { type: "welcome"; room: string; seatId: number; token: string }
+  | { type: "watching"; room: string }
   | { type: "lobby"; seats: LobbySeat[]; playing: boolean; bots: boolean }
-  | { type: "start"; theme: ThemeId; players: MatchPlayer[]; you: number }
+  // `you` is null for a big screen.
+  | { type: "start"; theme: ThemeId; players: MatchPlayer[]; you: number | null }
   | { type: "state"; snapshot: Snapshot }
+  // Sent to a phone controller when its player dies or comes back for a new round.
+  | { type: "alive"; alive: boolean }
   | { type: "chat"; lines: ChatLine[] }
   | { type: "error"; code: ErrorCode }
   | { type: "pong" };
@@ -89,8 +98,11 @@ export const parseClientMessage = (raw: string): ClientMessage | null => {
       const name = cleanName(data.name);
       if (!name || typeof data.room !== "string" || !ROOM_CODE.test(data.room)) return null;
       const token = typeof data.token === "string" && TOKEN.test(data.token) ? data.token : null;
-      return { type: "join", room: data.room, name, token, vote };
+      return { type: "join", room: data.room, name, token, vote, controller: data.controller === true };
     }
+    case "screen":
+      if (data.room === null) return { type: "screen", room: null };
+      return typeof data.room === "string" && ROOM_CODE.test(data.room) ? { type: "screen", room: data.room } : null;
     case "ready":
       return typeof data.ready === "boolean" ? { type: "ready", ready: data.ready } : null;
     case "vote":

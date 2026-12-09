@@ -26,13 +26,13 @@ export const createHud = (root: HTMLElement, powersRoot: HTMLElement, theme: The
     const { match: m, localId } = view;
     const r = m.round;
     const secondsLeft = Math.max(0, Math.ceil((r.closingStartTick - r.tick) / TICK_RATE));
-    const me = r.players[localId];
+    const me = localId === null ? null : r.players[localId];
     const key = JSON.stringify([
       m.roundNumber,
       secondsLeft,
       m.scores,
       r.players.map((p) => p.alive),
-      [me.maxBombs, me.range, me.speedLevel, me.special],
+      me && [me.maxBombs, me.range, me.speedLevel, me.special],
     ]);
     if (key === shown) return;
     shown = key;
@@ -79,11 +79,17 @@ export const createHud = (root: HTMLElement, powersRoot: HTMLElement, theme: The
       if (src) icon.src = src;
       return [h("dt", "", src ? icon : h("span", "hud-power-icon"), label), h("dd", valueClass, value)];
     };
+    // A big screen has no player of its own, so it shows no legend.
+    powersRoot.hidden = !me;
     powersRoot.replaceChildren(
-      ...POWERS.flatMap(({ item, label, value }) => legendRow(item, label, String(value(me)))),
-      ...(me.special
-        ? legendRow(me.special, SPECIAL_LABELS[me.special], ACTION_KEY_LABEL, "hud-key")
-        : legendRow(null, "Special", "–", "is-empty")),
+      ...(!me
+        ? []
+        : [
+            ...POWERS.flatMap(({ item, label, value }) => legendRow(item, label, String(value(me)))),
+            ...(me.special
+              ? legendRow(me.special, SPECIAL_LABELS[me.special], ACTION_KEY_LABEL, "hud-key")
+              : legendRow(null, "Special", "–", "is-empty")),
+          ]),
     );
 
     // Slide rows from their old place to the new one, so a reorder is easy to follow.

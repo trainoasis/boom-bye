@@ -77,7 +77,14 @@ export const attachGameServer = (http: Server) => {
           reply({ type: "error", code: "room-not-found" });
           return;
         }
-        room.join(conn, msg.name, msg.token, msg.vote, now);
+        room.join(conn, msg.name, msg.token, msg.vote, now, msg.controller);
+      } else if (msg.type === "screen") {
+        room = msg.room ? rooms.get(msg.room) : rooms.create(now);
+        if (!room) {
+          reply({ type: "error", code: msg.room ? "room-not-found" : "server-full" });
+          return;
+        }
+        room.watch(conn);
       } else if (msg.type === "ping") {
         reply({ type: "pong" });
       }

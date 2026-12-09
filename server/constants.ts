@@ -20,6 +20,8 @@ export const INPUT_TIMEOUT_TICKS = Math.round(TICK_RATE / 2);
 export const MAX_CHAT_LINES = 50;
 
 export const MAX_ROOMS = 500;
+// Big screens that may watch one room.
+export const MAX_SCREENS = 4;
 export const MAX_MESSAGE_BYTES = 2048;
 export const HEARTBEAT_MS = 15_000;
 // A slow connection skips game states while this much is still waiting to be sent.

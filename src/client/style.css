@@ -283,6 +283,198 @@ body {
   font-weight: 600;
 }
 
+/* Phone controller */
+
+.pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow: auto;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.pad-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: min(460px, 100%);
+}
+
+.pad-panel .logo {
+  font-size: clamp(40px, 14vw, 72px);
+  text-align: center;
+}
+
+.pad-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.pad-field input {
+  font: inherit;
+  font-size: 18px;
+  padding: 12px;
+  border-radius: calc(var(--bb-radius) * 0.75);
+  border: 1px solid var(--bb-panel-border);
+  background-color: var(--bb-field-bg);
+  color: var(--bb-text);
+}
+
+.pad-me {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.pad-me .chip {
+  width: 18px;
+  height: 18px;
+}
+
+.pad-game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+.pad-out {
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: var(--bb-radius);
+  background: var(--bb-danger);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.pad-game.is-out .pad-controls {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.pad-controls {
+  flex: 1;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 24px;
+}
+
+@media (orientation: portrait) {
+  .pad-controls {
+    flex-direction: column;
+    justify-content: space-evenly;
+  }
+}
+
+.pad-dpad {
+  position: relative;
+  width: min(62vmin, 340px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--bb-panel);
+  border: 3px solid var(--player-color, var(--bb-panel-border));
+  touch-action: none;
+}
+
+.pad-arrow {
+  position: absolute;
+  width: 0;
+  height: 0;
+  border: 7vmin solid transparent;
+  opacity: 0.55;
+}
+
+.pad-arrow.up {
+  top: 6%;
+  left: 50%;
+  translate: -50% 0;
+  border-top: 0;
+  border-bottom-color: var(--bb-text);
+}
+
+.pad-arrow.down {
+  bottom: 6%;
+  left: 50%;
+  translate: -50% 0;
+  border-bottom: 0;
+  border-top-color: var(--bb-text);
+}
+
+.pad-arrow.left {
+  left: 6%;
+  top: 50%;
+  translate: 0 -50%;
+  border-left: 0;
+  border-right-color: var(--bb-text);
+}
+
+.pad-arrow.right {
+  right: 6%;
+  top: 50%;
+  translate: 0 -50%;
+  border-right: 0;
+  border-left-color: var(--bb-text);
+}
+
+.pad-dpad[data-dir="up"] .up,
+.pad-dpad[data-dir="down"] .down,
+.pad-dpad[data-dir="left"] .left,
+.pad-dpad[data-dir="right"] .right {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px var(--bb-accent));
+}
+
+.pad-dpad[data-dir="up"] .up {
+  border-bottom-color: var(--bb-accent);
+}
+
+.pad-dpad[data-dir="down"] .down {
+  border-top-color: var(--bb-accent);
+}
+
+.pad-dpad[data-dir="left"] .left {
+  border-right-color: var(--bb-accent);
+}
+
+.pad-dpad[data-dir="right"] .right {
+  border-left-color: var(--bb-accent);
+}
+
+.pad-bomb {
+  width: min(40vmin, 220px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0;
+  background: var(--bb-danger);
+  color: #fff;
+  font: inherit;
+  font-size: clamp(18px, 6vmin, 30px);
+  font-weight: 800;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.35);
+  touch-action: none;
+}
+
+.pad-bomb.is-pressed {
+  translate: 0 6px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
 /* Lobby */
 
 .lobby-panel {
@@ -318,6 +510,36 @@ body {
   border: 1px solid var(--bb-panel-border);
   background-color: var(--bb-field-bg);
   color: var(--bb-text);
+}
+
+.share-phone {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.share-phone .share {
+  flex: 1;
+  min-width: 0;
+}
+
+.share-phone .muted {
+  font-weight: 400;
+}
+
+.pad-qr {
+  width: 132px;
+  border-radius: 6px;
+  image-rendering: pixelated;
+}
+
+/* On the big screen people scan from across the room, so the code is much bigger. */
+.lobby-panel.is-screen {
+  width: min(760px, 100%);
+}
+
+.lobby-panel.is-screen .pad-qr {
+  width: 240px;
 }
 
 .lobby-seats {
