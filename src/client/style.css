@@ -627,20 +627,47 @@ body {
 .lobby-panel {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  width: min(520px, 100%);
+  gap: 24px;
+  width: min(560px, 100%);
 }
 
-.lobby-panel h2 {
+.lobby-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   margin: 0;
-  font-size: 18px;
+}
+
+/* Small capitals in a quiet colour, so the section names guide the eye without competing
+   with the status line. */
+.lobby-heading {
+  margin: 0;
+  padding: 0;
+  color: var(--bb-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+legend.lobby-heading {
+  margin-bottom: 10px;
+}
+
+.share-links {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .share {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-weight: 600;
+  color: var(--bb-muted);
+  font-size: 13px;
 }
 
 .share-row {
@@ -652,7 +679,8 @@ body {
   flex: 1;
   min-width: 0;
   font: inherit;
-  padding: 10px 12px;
+  font-size: 14px;
+  padding: 8px 12px;
   border-radius: calc(var(--bb-radius) * 0.75);
   border: 1px solid var(--bb-panel-border);
   background-color: var(--bb-field-bg);
@@ -665,17 +693,24 @@ body {
   gap: 16px;
 }
 
-.share-phone .share {
-  flex: 1;
-  min-width: 0;
+.share-row .btn {
+  padding-block: 8px;
 }
 
-.share-phone .muted {
-  font-weight: 400;
+@media (max-width: 520px) {
+  .share-phone {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pad-qr {
+    align-self: center;
+  }
 }
 
 .pad-qr {
-  width: 132px;
+  flex: none;
+  width: 120px;
   border-radius: 6px;
   image-rendering: pixelated;
 }
@@ -737,7 +772,8 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-weight: 600;
+  color: var(--bb-muted);
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -747,9 +783,28 @@ body {
   accent-color: var(--bb-accent);
 }
 
+/* The one thing to read first: what the room is waiting for. */
 .lobby-status {
   margin: 0;
-  font-weight: 600;
+  padding: 14px 16px;
+  border-radius: calc(var(--bb-radius) * 0.75);
+  border: 1px solid var(--bb-accent);
+  background: color-mix(in srgb, var(--bb-accent) 14%, transparent);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.lobby-status-hint {
+  display: block;
+  margin-top: 4px;
+  color: var(--bb-muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.lobby-status:empty {
+  display: none;
 }
 
 .ready-button:disabled {

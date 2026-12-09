@@ -62,33 +62,39 @@
       <section id="lobby" class="screen menu" hidden>
         <h1 class="logo">Boom Bye</h1>
         <div id="lobby-panel" class="panel lobby-panel">
-          <label class="share">
-            <span>Play on a computer</span>
-            <span class="share-row">
-              <input id="room-link" readonly />
-              <button type="button" class="btn" data-copy="room-link">Copy</button>
-            </span>
-          </label>
-          <div class="share-phone">
-            <label class="share">
-              <span>Play with your phone as the controller</span>
-              <span class="share-row">
-                <input id="pad-link" readonly />
-                <button type="button" class="btn" data-copy="pad-link">Copy</button>
-              </span>
-              <span class="muted">Or scan the code with your phone's camera.</span>
-            </label>
-            <canvas id="pad-qr" class="pad-qr" aria-label="QR code for the phone controller link"></canvas>
-          </div>
-          <h2>Players</h2>
-          <ol id="lobby-seats" class="lobby-seats"></ol>
-          <label class="bots-toggle">
-            <input id="lobby-bots" type="checkbox" />
-            <span id="lobby-bots-label">Fill up with bots</span>
-          </label>
           <p id="lobby-status" class="lobby-status" aria-live="polite"></p>
-          <fieldset id="lobby-vote" class="theme-picker">
-            <legend>Vote for a theme</legend>
+          <section class="lobby-section">
+            <h2 class="lobby-heading">Invite players</h2>
+            <div class="share-phone">
+              <div class="share-links">
+                <label class="share">
+                  <span>On a computer</span>
+                  <span class="share-row">
+                    <input id="room-link" readonly />
+                    <button type="button" class="btn" data-copy="room-link">Copy</button>
+                  </span>
+                </label>
+                <label class="share">
+                  <span>On a phone, as a controller (or scan the code)</span>
+                  <span class="share-row">
+                    <input id="pad-link" readonly />
+                    <button type="button" class="btn" data-copy="pad-link">Copy</button>
+                  </span>
+                </label>
+              </div>
+              <canvas id="pad-qr" class="pad-qr" aria-label="QR code for the phone controller link"></canvas>
+            </div>
+          </section>
+          <section class="lobby-section">
+            <h2 class="lobby-heading">Players</h2>
+            <ol id="lobby-seats" class="lobby-seats"></ol>
+            <label class="bots-toggle">
+              <input id="lobby-bots" type="checkbox" />
+              <span id="lobby-bots-label">Fill up with bots</span>
+            </label>
+          </section>
+          <fieldset id="lobby-vote" class="theme-picker lobby-section">
+            <legend class="lobby-heading">Vote for a theme</legend>
             <div id="lobby-themes" class="theme-options"></div>
           </fieldset>
           <div class="menu-actions">
