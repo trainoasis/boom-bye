@@ -1,9 +1,11 @@
-# On every push to main: check the code, then publish the Docker image to
+# Pull requests: check the code. Pushes to main: check it, then publish the Docker image to
 # ghcr.io/trainoasis/boom-bye (tags "latest" and "sha-<commit>").
 name: Test and publish image
 
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
@@ -23,6 +25,7 @@ jobs:
 
   image:
     needs: test
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: read
