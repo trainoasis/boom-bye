@@ -1,7 +1,7 @@
 // Sounds are made in the browser with Web Audio, so there are no sound files to load.
+import { HOVER_HUM_LEVEL, VOLUME } from "./constants.ts";
 
 const MUTE_KEY = "boom-bye:muted";
-const VOLUME = 0.6;
 
 export interface Sound {
   unlock: () => void;
@@ -9,6 +9,7 @@ export interface Sound {
   setMuted: (muted: boolean) => void;
   // pan runs from -1 (left) to 1 (right).
   bombPlaced: (pan: number) => void;
+  kick: (pan: number) => void;
   // count is how many bombs went off together in a chain.
   explosion: (pan: number, count: number) => void;
   // voice picks the pitch, so each player sounds a little different.
@@ -51,6 +52,28 @@ export const playBombPlaced = (ctx: BaseAudioContext, out: AudioNode, noise: Aud
   fizz.connect(band).connect(fizzGain).connect(out);
   fizz.start(at + 0.03);
   fizz.stop(at + 0.4);
+};
+
+// A short boot-on-bomb thwack: a low knock with a scuff of noise.
+export const playKick = (ctx: BaseAudioContext, out: AudioNode, noise: AudioBuffer, at: number) => {
+  const knock = ctx.createOscillator();
+  knock.type = "triangle";
+  knock.frequency.setValueAtTime(320, at);
+  knock.frequency.exponentialRampToValueAtTime(90, at + 0.08);
+  const knockGain = envelope(ctx, at, 0.9, 0.12);
+  knock.connect(knockGain).connect(out);
+  knock.start(at);
+  knock.stop(at + 0.14);
+
+  const scuff = ctx.createBufferSource();
+  scuff.buffer = noise;
+  const low = ctx.createBiquadFilter();
+  low.type = "lowpass";
+  low.frequency.value = 1800;
+  const scuffGain = envelope(ctx, at, 0.5, 0.09);
+  scuff.connect(low).connect(scuffGain).connect(out);
+  scuff.start(at);
+  scuff.stop(at + 0.1);
 };
 
 export const playExplosion = (
@@ -163,8 +186,6 @@ export const playDeath = (ctx: BaseAudioContext, out: AudioNode, noise: AudioBuf
 export type StepSound = "grass" | "carpet";
 export type WalkSound = StepSound | "hover";
 
-const HUM_LEVEL = 0.04;
-
 // A soft swish through grass, a little brighter on one foot than the other.
 export const playGrassStep = (ctx: BaseAudioContext, out: AudioNode, noise: AudioBuffer, at: number, foot: number) => {
   const step = ctx.createBufferSource();
@@ -276,6 +297,10 @@ export const createSound = (): Sound => {
       const p = panned(pan);
       if (p) playBombPlaced(p.ctx, p.out, p.noise, p.ctx.currentTime);
     },
+    kick: (pan) => {
+      const p = panned(pan);
+      if (p) playKick(p.ctx, p.out, p.noise, p.ctx.currentTime);
+    },
     explosion: (pan, count) => {
       const p = panned(pan);
       if (p) playExplosion(p.ctx, p.out, p.noise, p.ctx.currentTime, count);
@@ -298,7 +323,7 @@ export const createSound = (): Sound => {
         hum = { gain: buildHum(ctx, panner), panner };
       }
       hum.panner.pan.setTargetAtTime(pan, ctx.currentTime, 0.05);
-      hum.gain.gain.setTargetAtTime(on ? HUM_LEVEL : 0, ctx.currentTime, on ? 0.08 : 0.15);
+      hum.gain.gain.setTargetAtTime(on ? HOVER_HUM_LEVEL : 0, ctx.currentTime, on ? 0.08 : 0.15);
     },
   };
 };

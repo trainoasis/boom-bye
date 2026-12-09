@@ -1,6 +1,7 @@
 import { TICK_RATE } from "../game/constants.ts";
-import type { ItemKind, RoundPlayer } from "../game/types.ts";
+import type { ItemKind, RoundPlayer, SpecialKind } from "../game/types.ts";
 import type { MatchView } from "./localMatch.ts";
+import { ACTION_KEYS, HUD_REORDER_MS } from "./constants.ts";
 import { h } from "./dom.ts";
 import { spriteUrl, type Theme } from "./theme.ts";
 
@@ -10,6 +11,10 @@ const POWERS: Array<{ item: ItemKind; label: string; value: (p: RoundPlayer) => 
   { item: "fire", label: "Fire", value: (p) => p.range },
   { item: "speed", label: "Speed", value: (p) => p.speedLevel },
 ];
+
+const SPECIAL_LABELS: Record<SpecialKind, string> = { kick: "Kick" };
+// "KeyE" is shown as "E".
+const ACTION_KEY_LABEL = ACTION_KEYS[0].replace(/^Key/, "");
 
 const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -27,7 +32,7 @@ export const createHud = (root: HTMLElement, powersRoot: HTMLElement, theme: The
       secondsLeft,
       m.scores,
       r.players.map((p) => p.alive),
-      me && [me.maxBombs, me.range, me.speedLevel],
+      me && [me.maxBombs, me.range, me.speedLevel, me.special],
     ]);
     if (key === shown) return;
     shown = key;
@@ -67,15 +72,24 @@ export const createHud = (root: HTMLElement, powersRoot: HTMLElement, theme: The
         : h("div", "hud-timer is-closing", "Closing!"),
       h("ol", "hud-players", ...rows),
     );
+    const legendRow = (item: ItemKind | null, label: string, value: string, valueClass = "") => {
+      const src = item ? spriteUrl(theme, `item.${item}`) : null;
+      const icon = h("img", "hud-power-icon");
+      icon.alt = "";
+      if (src) icon.src = src;
+      return [h("dt", "", src ? icon : h("span", "hud-power-icon"), label), h("dd", valueClass, value)];
+    };
+    // A big screen has no player of its own, so it shows no legend.
     powersRoot.hidden = !me;
     powersRoot.replaceChildren(
-      ...(!me ? [] : POWERS).flatMap(({ item, label, value }) => {
-        const src = spriteUrl(theme, `item.${item}`);
-        const icon = h("img", "hud-power-icon");
-        icon.alt = "";
-        if (src) icon.src = src;
-        return [h("dt", "", ...(src ? [icon] : []), label), h("dd", "", String(me ? value(me) : 0))];
-      }),
+      ...(!me
+        ? []
+        : [
+            ...POWERS.flatMap(({ item, label, value }) => legendRow(item, label, String(value(me)))),
+            ...(me.special
+              ? legendRow(me.special, SPECIAL_LABELS[me.special], ACTION_KEY_LABEL, "hud-key")
+              : legendRow(null, "Special", "–", "is-empty")),
+          ]),
     );
 
     // Slide rows from their old place to the new one, so a reorder is easy to follow.
@@ -84,7 +98,7 @@ export const createHud = (root: HTMLElement, powersRoot: HTMLElement, theme: The
       const shift = before === undefined ? 0 : before - row.getBoundingClientRect().top;
       if (shift !== 0) {
         row.animate([{ transform: `translateY(${shift}px)` }, { transform: "none" }], {
-          duration: 350,
+          duration: HUD_REORDER_MS,
           easing: "ease-out",
         });
       }

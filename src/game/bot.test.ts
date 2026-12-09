@@ -16,7 +16,7 @@ const runBots = (seed: number, players: number, seconds: number) => {
 describe("botInput", () => {
   it("walks out of a bomb's reach", () => {
     const s = roundFromAscii(["#######", "#.....#", "#.#.#.#", "#######"], [{ x: 1, y: 1 }, { x: 5, y: 2 }]);
-    s.bombs.push({ x: 1, y: 1, ownerId: 0, range: 2, fuse: 60, passThrough: [0] });
+    s.bombs.push({ x: 1, y: 1, ownerId: 0, range: 2, fuse: 60, passThrough: [0], slide: null, slideTicks: 0, kickTick: null });
     for (let i = 0; i < 60; i++) stepRound(s, [botInput(s, s.players[0])]);
     expect(s.players[0].alive).toBe(true);
   });

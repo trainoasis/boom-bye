@@ -2,9 +2,9 @@ import { TICK_RATE } from "../game/constants.ts";
 import { createMatch, stepMatch, type MatchPlayer, type MatchState } from "../game/match.ts";
 import { pickBotNames } from "../game/botNames.ts";
 import type { PlayerInput, Point } from "../game/types.ts";
+import { MAX_CATCH_UP_MS } from "./constants.ts";
 
 const STEP_MS = 1000 / TICK_RATE;
-const MAX_CATCH_UP_MS = 250;
 
 // What the screen needs each frame. `prev` holds player positions one tick back, so
 // movement can be drawn smoothly between ticks (`alpha` is how far between them we are).

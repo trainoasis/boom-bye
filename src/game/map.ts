@@ -1,9 +1,18 @@
-import { BLOCK_DENSITY, ITEM_CHANCE } from "./constants.ts";
+import {
+  BLOCK_DENSITY,
+  ITEM_CHANCE,
+  ITEM_SHARES,
+  LARGE_MAP,
+  SMALL_MAP,
+  SMALL_MAP_MAX_PLAYERS,
+  SPECIAL_SHARES,
+  SPECIALS_PER_MAP,
+} from "./constants.ts";
 import { nextRandom } from "./rng.ts";
 import { Tile, type ItemKind, type Point, type RngState } from "./types.ts";
 
 export const mapSize = (playerCount: number) =>
-  playerCount <= 4 ? { width: 15, height: 13 } : { width: 19, height: 15 };
+  playerCount <= SMALL_MAP_MAX_PLAYERS ? { ...SMALL_MAP } : { ...LARGE_MAP };
 
 // Corners first, so 2-4 players always start as far apart as possible.
 export const spawnPoints = (width: number, height: number): Point[] => {
@@ -25,11 +34,15 @@ export const spawnPoints = (width: number, height: number): Point[] => {
 
 export const isPillar = (x: number, y: number) => x % 2 === 0 && y % 2 === 0;
 
-const pickItem = (rng: RngState): ItemKind => {
-  const r = nextRandom(rng);
-  if (r < 0.4) return "bomb";
-  if (r < 0.8) return "fire";
-  return "speed";
+// Picks a key at random, each as likely as its share (the shares add up to 1).
+const pickByShare = <K extends string>(rng: RngState, shares: Record<K, number>): K => {
+  const kinds = Object.keys(shares) as K[];
+  let r = nextRandom(rng);
+  for (const kind of kinds) {
+    r -= shares[kind];
+    if (r < 0) return kind;
+  }
+  return kinds[kinds.length - 1];
 };
 
 export const generateMap = (playerCount: number, rng: RngState) => {
@@ -56,9 +69,16 @@ export const generateMap = (playerCount: number, rng: RngState) => {
         hiddenItems.push(null);
       } else {
         tiles.push(Tile.Block);
-        hiddenItems.push(nextRandom(rng) < ITEM_CHANCE ? pickItem(rng) : null);
+        hiddenItems.push(nextRandom(rng) < ITEM_CHANCE ? pickByShare(rng, ITEM_SHARES) : null);
       }
     }
+  }
+
+  // Specials go under blocks that hide nothing else.
+  for (let i = 0; i < SPECIALS_PER_MAP; i++) {
+    const free = tiles.flatMap((t, cell) => (t === Tile.Block && hiddenItems[cell] === null ? [cell] : []));
+    if (free.length === 0) break;
+    hiddenItems[free[Math.floor(nextRandom(rng) * free.length)]] = pickByShare(rng, SPECIAL_SHARES);
   }
   return { width, height, tiles, hiddenItems, spawns };
 };

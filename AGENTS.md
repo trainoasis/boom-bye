@@ -16,6 +16,8 @@ levels from an existing game.
   - `bot.ts` is the bot player; `botNames.ts` picks their names (shared by bot games and
     online rooms). `movement.ts` moves players along tile centres, with a
     corner assist. `map.ts` builds maps and spawns. `closing.ts` sets the closing arena order.
+  - `specials.ts` holds the specials (items that give you an action on the E key, such as
+    kick) and the sliding of kicked bombs.
 - `src/client/` holds the browser side: the menu, game loop, drawing, side panel and overlays.
   - `localMatch.ts` runs a match in the browser at a fixed 30 ticks per second.
   - `render.ts` draws only through theme keys (see README "Themes"). `players.ts` draws
@@ -46,6 +48,11 @@ levels from an existing game.
   publishes the image to `ghcr.io/trainoasis/boom-bye`. A failing check means no new image.
 
 ## Rules for changes
+
+- Numbers someone may want to tune go in the area's constants file, not in the code that uses
+  them: `src/game/constants.ts` (rules, maps, bots), `src/net/constants.ts` (room settings
+  shared by browser and server), `server/constants.ts` (room timings, connection limits),
+  `src/client/constants.ts` (keys, timings, effects, sound levels). Colours stay in the themes.
 
 - Game state is plain JSON-friendly data, so it can be sent over the network later. Don't
   put class instances, Maps or functions in `RoundState` or `MatchState`.

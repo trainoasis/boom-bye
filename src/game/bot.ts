@@ -1,9 +1,19 @@
 import { upcomingClosings } from "./closing.ts";
-import { BOMB_FUSE_TICKS, FLAME_TICKS } from "./constants.ts";
+import {
+  BOMB_FUSE_TICKS,
+  BOT_BLOCK_VALUE,
+  BOT_BOMB_SPOT_CANDIDATES,
+  BOT_CLOSING_LOOKAHEAD_TICKS,
+  BOT_ENEMY_VALUE,
+  BOT_ITEM_SEARCH_STEPS,
+  BOT_SAFETY_TICKS,
+  FLAME_TICKS,
+} from "./constants.ts";
 import { blastCells, bombAt, cellPoint, playerCell, tileIndex } from "./grid.ts";
 import { canEnter, isAligned, speedPerTick } from "./movement.ts";
 import { shuffled } from "./rng.ts";
 import { activeBombs } from "./round.ts";
+import { isSpecial } from "./specials.ts";
 import {
   DIR_VECTORS,
   DIRS,
@@ -15,11 +25,7 @@ import {
   type RoundState,
 } from "./types.ts";
 
-const SAFETY_TICKS = 4;
-const CLOSING_LOOKAHEAD_TICKS = BOMB_FUSE_TICKS;
-const ITEM_SEARCH_STEPS = 8;
-const BOMB_SPOT_CANDIDATES = 30;
-const IDLE: PlayerInput = { dir: null, bomb: false };
+const IDLE: PlayerInput = { dir: null, bomb: false, action: false };
 
 interface Blast {
   x: number;
@@ -55,7 +61,7 @@ const dangerMap = (s: RoundState, extra?: Blast): number[] => {
   blasts.forEach((b, i) => {
     for (const cell of cellsOf[i]) danger[cell] = Math.min(danger[cell], b.at);
   });
-  for (const [cell, inTicks] of upcomingClosings(s, CLOSING_LOOKAHEAD_TICKS)) {
+  for (const [cell, inTicks] of upcomingClosings(s, BOT_CLOSING_LOOKAHEAD_TICKS)) {
     danger[cell] = Math.min(danger[cell], inTicks);
   }
   return danger;
@@ -96,7 +102,7 @@ const explore = (
       if (s.flames[next] > enter) continue;
       const boom = danger[next];
       if (safeOnly && boom !== Infinity) continue;
-      if (boom <= leave + SAFETY_TICKS && boom + FLAME_TICKS >= enter - SAFETY_TICKS) continue;
+      if (boom <= leave + BOT_SAFETY_TICKS && boom + FLAME_TICKS >= enter - BOT_SAFETY_TICKS) continue;
       dist[next] = dist[cell] + 1;
       firstStep[next] = cell === start ? next : firstStep[cell];
       order.push(next);
@@ -113,8 +119,8 @@ const bombValue = (s: RoundState, me: RoundPlayer, cell: number, danger: number[
   const enemyCells = new Set(enemiesOf(s, me).map((o) => playerCell(s, o)));
   let value = 0;
   for (const c of blastCells(s, x, y, me.range)) {
-    if (s.tiles[c] === Tile.Block && danger[c] === Infinity) value += 1;
-    if (enemyCells.has(c)) value += 3;
+    if (s.tiles[c] === Tile.Block && danger[c] === Infinity) value += BOT_BLOCK_VALUE;
+    if (enemyCells.has(c)) value += BOT_ENEMY_VALUE;
   }
   return value;
 };
@@ -160,6 +166,7 @@ export const botInput = (s: RoundState, me: RoundPlayer): PlayerInput => {
     return {
       dir: memory.goal === null ? null : stepToward(s, me, start, reach, memory.goal),
       bomb: false,
+      action: false,
     };
   }
 
@@ -170,29 +177,32 @@ export const botInput = (s: RoundState, me: RoundPlayer): PlayerInput => {
 
   if (hasBomb && !bombAt(s, x, y) && isBombSpot(start)) {
     memory.goal = null;
-    return { dir: null, bomb: true };
+    return { dir: null, bomb: true, action: false };
   }
 
   const reach = explore(s, me, dirs, start, danger, true);
   const reachable = (cell: number) => reach.dist[cell] !== -1;
-  const isItem = (cell: number) =>
-    s.items[cell] !== null && reach.dist[cell] <= ITEM_SEARCH_STEPS;
+  // Bots can't use specials, so they leave them for the players.
+  const isItem = (cell: number) => {
+    const item = s.items[cell];
+    return item !== null && !isSpecial(item) && reach.dist[cell] <= BOT_ITEM_SEARCH_STEPS;
+  };
 
   const goal = memory.goal;
   if (goal === null || !reachable(goal) || !(isItem(goal) || isBombSpot(goal))) {
     memory.goal =
       reach.order.find(isItem) ??
-      reach.order.slice(0, BOMB_SPOT_CANDIDATES).find(isBombSpot) ??
+      reach.order.slice(0, BOT_BOMB_SPOT_CANDIDATES).find(isBombSpot) ??
       null;
   }
 
   if (memory.goal !== null) {
-    return { dir: stepToward(s, me, start, reach, memory.goal), bomb: false };
+    return { dir: stepToward(s, me, start, reach, memory.goal), bomb: false, action: false };
   }
 
   // Nothing to do nearby: close in on the nearest enemy.
   const enemies = enemiesOf(s, me).map((o) => cellPoint(s, playerCell(s, o)));
-  if (enemies.length === 0) return { dir: towardCentre(me), bomb: false };
+  if (enemies.length === 0) return { dir: towardCentre(me), bomb: false, action: false };
   const distanceToEnemy = (cell: number) => {
     const p = cellPoint(s, cell);
     return Math.min(...enemies.map((e) => Math.abs(e.x - p.x) + Math.abs(e.y - p.y)));
@@ -200,5 +210,5 @@ export const botInput = (s: RoundState, me: RoundPlayer): PlayerInput => {
   const target = reach.order.reduce((best, c) =>
     distanceToEnemy(c) < distanceToEnemy(best) ? c : best,
   );
-  return { dir: stepToward(s, me, start, reach, target), bomb: false };
+  return { dir: stepToward(s, me, start, reach, target), bomb: false, action: false };
 };

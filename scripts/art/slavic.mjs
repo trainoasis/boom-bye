@@ -120,6 +120,21 @@ svg("item-speed.svg", badge("#6d4c2b") +
   `<path d="M19 22h26" stroke="#7a4a1a" stroke-width="3" stroke-linecap="round"/><path d="M20 22l-4-3" stroke="#7a4a1a" stroke-width="2.5" stroke-linecap="round"/>` +
   `<path d="M44 30l12-8" stroke="#5b3a1e" stroke-width="4" stroke-linecap="round"/>` +
   `<path d="M21 37h24" stroke="${RED}" stroke-width="2" stroke-dasharray="3 2"/>`);
+// Kick: a leg in a woven bast shoe (lapti), kicking a little egg bomb away.
+const weave = [...Array(12)].map((_, i) => {
+  const o = i * 4;
+  return `<path d="M${o} 30l20 20M${o + 20} 30l-20 20" stroke="#a8743a" stroke-width="1"/>`;
+}).join("");
+svg("item-kick.svg", badge(GOLD) +
+  `<defs><clipPath id="lapti"><path d="M14 36q0-3 3-3h12q2 3 6 4l8 2q5 1 5 5t-5 4H17q-3 0-3-3z"/></clipPath></defs>` +
+  `<rect x="15" y="14" width="13" height="21" rx="2" fill="${CREAM}" stroke="#7a4a1a" stroke-width="1.5"/>` +
+  `<path d="M15 18l13 6M28 18l-13 6M15 26l13 6M28 26l-13 6" stroke="${RED}" stroke-width="1.8"/>` +
+  `<path d="M14 36q0-3 3-3h12q2 3 6 4l8 2q5 1 5 5t-5 4H17q-3 0-3-3z" fill="#d9b46a"/>` +
+  `<g clip-path="url(#lapti)">${weave}</g>` +
+  `<path d="M14 36q0-3 3-3h12q2 3 6 4l8 2q5 1 5 5t-5 4H17q-3 0-3-3z" fill="none" stroke="#7a4a1a" stroke-width="1.8" stroke-linejoin="round"/>` +
+  `<path d="M36 18h5M34 24h6" stroke="#6d4c2b" stroke-width="1.8" stroke-linecap="round"/>` +
+  `<path d="${egg(45, 15, 10, 13)}" fill="${RED}" stroke="${DARK_RED}" stroke-width="1.3"/>` +
+  `<path d="M41.5 23q3.5 2 7 0" stroke="${CREAM}" stroke-width="1.3" fill="none"/>`);
 
 svg("splat.svg", splatSvg("#b3121b", "#ff6b6b"));
 

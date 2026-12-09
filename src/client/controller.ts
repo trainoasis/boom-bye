@@ -1,4 +1,5 @@
 import { TICK_RATE } from "../game/constants.ts";
+import { MAX_NAME_LENGTH } from "../net/constants.ts";
 import type { ServerMessage } from "../net/protocol.ts";
 import { byId, h } from "./dom.ts";
 import { lobbyStatus, type LobbyMessage } from "./lobby.ts";
@@ -14,6 +15,7 @@ const NAME_KEY = "boom-bye:name";
 export const runController = (room: string, themes: Theme[]) => {
   const joinForm = byId<HTMLFormElement>("pad-join");
   const nameInput = byId<HTMLInputElement>("pad-name");
+  nameInput.maxLength = MAX_NAME_LENGTH;
   const errorText = byId("pad-error");
   const lobbyView = byId("pad-lobby");
   const gameView = byId("pad-game");
@@ -89,7 +91,7 @@ export const runController = (room: string, themes: Theme[]) => {
     playing = true;
     sender = setInterval(() => {
       const input = pad.read();
-      connection?.send({ type: "input", seq: seq++, dir: input.dir, bomb: input.bomb });
+      connection?.send({ type: "input", seq: seq++, dir: input.dir, bomb: input.bomb, action: input.action });
     }, 1000 / TICK_RATE);
   };
 

@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { COUNTDOWN_TICKS, TICK_RATE } from "../src/game/constants.ts";
-import { MAX_SEATS, type ServerMessage, type Snapshot } from "../src/net/protocol.ts";
-import { createRoom, EMPTY_ROOM_MS, LOBBY_GRACE_MS, type Conn, type Room } from "./room.ts";
+import { MAX_SEATS } from "../src/net/constants.ts";
+import type { ServerMessage, Snapshot } from "../src/net/protocol.ts";
+import { EMPTY_ROOM_MS, LOBBY_GRACE_MS } from "./constants.ts";
+import { createRoom, type Conn, type Room } from "./room.ts";
 
 const STEP = 1000 / TICK_RATE;
 
@@ -153,12 +155,12 @@ describe("room", () => {
     let t = run(room, 0, (COUNTDOWN_TICKS + 1) * STEP);
     const start = lastSnapshot(a).round.players[0];
     for (let seq = 0; seq < 6; seq++) {
-      room.handle(a.conn, { type: "input", seq, dir: "right", bomb: false }, t);
+      room.handle(a.conn, { type: "input", seq, dir: "right", bomb: false, action: false }, t);
       t = run(room, t, STEP);
       expect(lastSnapshot(a).acks[0]).toBe(seq);
     }
     expect(lastSnapshot(a).round.players[0].x).toBeGreaterThan(start.x);
-    room.handle(a.conn, { type: "input", seq: 6, dir: null, bomb: true }, t);
+    room.handle(a.conn, { type: "input", seq: 6, dir: null, bomb: true, action: false }, t);
     run(room, t, STEP * 2);
     expect(lastSnapshot(a).round.bombs).toHaveLength(1);
   });
@@ -166,8 +168,8 @@ describe("room", () => {
   it("ignores an input it has already seen", () => {
     const { room, a } = twoReady();
     const t = run(room, 0, (COUNTDOWN_TICKS + 1) * STEP);
-    room.handle(a.conn, { type: "input", seq: 3, dir: "right", bomb: false }, t);
-    room.handle(a.conn, { type: "input", seq: 2, dir: "left", bomb: true }, t);
+    room.handle(a.conn, { type: "input", seq: 3, dir: "right", bomb: false, action: false }, t);
+    room.handle(a.conn, { type: "input", seq: 2, dir: "left", bomb: true, action: false }, t);
     run(room, t, STEP * 3);
     expect(lastSnapshot(a).acks[0]).toBe(3);
     expect(lastSnapshot(a).round.bombs).toHaveLength(0);
@@ -176,8 +178,8 @@ describe("room", () => {
   it("catches up on a pile of inputs without losing a bomb press", () => {
     const { room, a } = twoReady();
     let t = run(room, 0, (COUNTDOWN_TICKS + 1) * STEP);
-    room.handle(a.conn, { type: "input", seq: 0, dir: null, bomb: true }, t);
-    for (let seq = 1; seq < 10; seq++) room.handle(a.conn, { type: "input", seq, dir: null, bomb: false }, t);
+    room.handle(a.conn, { type: "input", seq: 0, dir: null, bomb: true, action: false }, t);
+    for (let seq = 1; seq < 10; seq++) room.handle(a.conn, { type: "input", seq, dir: null, bomb: false, action: false }, t);
     t = run(room, t, STEP * 6);
     expect(lastSnapshot(a).acks[0]).toBe(9);
     expect(lastSnapshot(a).round.bombs).toHaveLength(1);
@@ -186,7 +188,7 @@ describe("room", () => {
   it("stops a player whose inputs stop arriving", () => {
     const { room, a } = twoReady();
     let t = run(room, 0, (COUNTDOWN_TICKS + 1) * STEP);
-    room.handle(a.conn, { type: "input", seq: 0, dir: "right", bomb: false }, t);
+    room.handle(a.conn, { type: "input", seq: 0, dir: "right", bomb: false, action: false }, t);
     t = run(room, t, 1000);
     const x = lastSnapshot(a).round.players[0].x;
     run(room, t, 1000);
@@ -196,12 +198,12 @@ describe("room", () => {
   it("starts counting inputs again when a player reconnects", () => {
     const { room, b } = twoReady();
     let t = run(room, 0, (COUNTDOWN_TICKS + 1) * STEP);
-    room.handle(b.conn, { type: "input", seq: 50, dir: null, bomb: false }, t);
+    room.handle(b.conn, { type: "input", seq: 50, dir: null, bomb: false, action: false }, t);
     t = run(room, t, STEP);
     room.disconnect(b.conn, t);
     const again = fakeConn();
     room.join(again.conn, "Bor", b.last("welcome")?.token ?? null, null, t);
-    room.handle(again.conn, { type: "input", seq: 0, dir: null, bomb: true }, t);
+    room.handle(again.conn, { type: "input", seq: 0, dir: null, bomb: true, action: false }, t);
     run(room, t, STEP * 2);
     expect(lastSnapshot(again).acks[1]).toBe(0);
     expect(lastSnapshot(again).round.bombs).toHaveLength(1);
@@ -381,7 +383,7 @@ describe("room", () => {
 
     // Ana stands still on her own bomb until it goes off.
     let t = run(room, 0, (COUNTDOWN_TICKS + 1) * STEP);
-    room.handle(a.conn, { type: "input", seq: 0, dir: null, bomb: true }, t);
+    room.handle(a.conn, { type: "input", seq: 0, dir: null, bomb: true, action: false }, t);
     t = run(room, t, 4000);
     expect(lastSnapshot(b).round.players[0].alive).toBe(false);
     expect(a.all("alive").map((m) => m.alive)).toEqual([true, false]);

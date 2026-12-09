@@ -740,6 +740,21 @@ body {
   font-weight: 700;
 }
 
+/* The key that uses the special you hold. */
+.hud-powers dd.hud-key {
+  justify-self: start;
+  min-width: 1.6em;
+  padding: 0 6px;
+  text-align: center;
+  border: 1px solid var(--bb-panel-border);
+  border-bottom-width: 3px;
+  border-radius: 6px;
+}
+
+.hud-powers dd.is-empty {
+  color: var(--bb-muted);
+}
+
 /* Chat takes the space between the scores and the power legend. */
 .chat {
   flex: 1;

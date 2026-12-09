@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { ROOM_CODE_LENGTH } from "../src/net/protocol.ts";
+import { MAX_ROOMS } from "./constants.ts";
 import { createRoom, type Room } from "./room.ts";
 
 // No 0/o, 1/l/i, so codes are easy to read out loud.
@@ -8,7 +9,7 @@ const ALPHABET = "abcdefghjkmnpqrstuvwxyz23456789";
 const randomCode = () =>
   [...randomBytes(ROOM_CODE_LENGTH)].map((byte) => ALPHABET[byte % ALPHABET.length]).join("");
 
-export const createRooms = (maxRooms = 500) => {
+export const createRooms = (maxRooms = MAX_ROOMS) => {
   const rooms = new Map<string, Room>();
 
   return {

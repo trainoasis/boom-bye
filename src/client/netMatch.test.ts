@@ -26,15 +26,15 @@ const setup = (delay: number) => {
   });
   client.apply(encodeSnapshot(server, [ack, -1]));
 
-  const shown = () => client.advance(0, () => ({ dir: null, bomb: false })).match.round.players[0];
+  const shown = () => client.advance(0, () => ({ dir: null, bomb: false, action: false })).match.round.players[0];
   const tickOnce = (held: Dir | null) => {
-    client.advance(STEP, () => ({ dir: held, bomb: false }));
+    client.advance(STEP, () => ({ dir: held, bomb: false, action: false }));
     for (const { msg } of toServer.filter((m) => m.at <= tick)) {
       dir = msg.dir;
       ack = msg.seq;
     }
     toServer = toServer.filter((m) => m.at > tick);
-    stepMatch(server, [{ dir, bomb: false }]);
+    stepMatch(server, [{ dir, bomb: false, action: false }]);
     toClient.push({ at: tick + delay, snapshot: encodeSnapshot(server, [ack, -1]) });
     for (const { snapshot } of toClient.filter((m) => m.at <= tick)) client.apply(snapshot);
     toClient = toClient.filter((m) => m.at > tick);

@@ -1,7 +1,5 @@
 import type { Dir, PlayerInput } from "../game/types.ts";
-
-// A finger this close to the middle of the pad (as a share of its width) means "stand still".
-const DEAD_ZONE = 0.12;
+import { DEAD_ZONE } from "./constants.ts";
 
 export interface TouchPad {
   read: () => PlayerInput;
@@ -75,7 +73,8 @@ export const createTouchPad = (pad: HTMLElement, bomb: HTMLElement): TouchPad =>
 
   return {
     read: () => {
-      const input = { dir, bomb: bombQueued };
+      // The phone has no action button yet.
+      const input = { dir, bomb: bombQueued, action: false };
       bombQueued = false;
       return input;
     },

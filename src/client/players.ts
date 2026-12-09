@@ -1,13 +1,11 @@
 import { TICK_RATE } from "../game/constants.ts";
 import type { RoundPlayer } from "../game/types.ts";
+import { DEATH_SECONDS, TEAR_EVERY_SECONDS, TEAR_SECONDS } from "./constants.ts";
 import type { Effects } from "./effects.ts";
 import type { MatchView } from "./localMatch.ts";
 import { createPoses } from "./playerPose.ts";
 import { drawSprite, type Theme } from "./theme.ts";
 
-const DEATH_SECONDS = 1.8;
-const TEAR_SECONDS = 1.1;
-const TEAR_EVERY_SECONDS = 0.05;
 // Player sprites stand on their feet this far down the tile.
 const FEET = 0.92;
 const HEAD_HEIGHT = 0.62;

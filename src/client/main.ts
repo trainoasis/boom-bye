@@ -1,5 +1,6 @@
 import "./style.css";
-import { FILL_WITH_BOTS_TO, isRoomCode, THEME_IDS, type ServerMessage, type ThemeId } from "../net/protocol.ts";
+import { FILL_WITH_BOTS_TO, MAX_NAME_LENGTH } from "../net/constants.ts";
+import { isRoomCode, THEME_IDS, type ServerMessage, type ThemeId } from "../net/protocol.ts";
 import { createChat } from "./chat.ts";
 import { runController } from "./controller.ts";
 import { byId } from "./dom.ts";
@@ -89,6 +90,7 @@ const main = async () => {
 
   let inviteRoom = params.get("room");
   if (inviteRoom && !isRoomCode(inviteRoom)) inviteRoom = null;
+  nameInput.maxLength = MAX_NAME_LENGTH;
   nameInput.value = localStorage.getItem(NAME_KEY) ?? "";
   botsSelect.value = localStorage.getItem(BOTS_KEY) ?? "3";
 

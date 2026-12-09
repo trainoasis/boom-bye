@@ -1,14 +1,11 @@
+import {
+  GRAVITY,
+  MAX_STAINS,
+  SPLAT_MARK_ALPHA,
+  STAIN_FADE_SECONDS,
+  STAIN_FRESH_SECONDS,
+} from "./constants.ts";
 import { drawSprite, type EffectKind, type Theme } from "./theme.ts";
-
-// Flying drops have a fake height (z) above the floor and fall back down under gravity.
-const GRAVITY = 9;
-const MAX_STAINS = 400;
-
-// Blood stays fresh for a while, then dries up. Small drops vanish completely; the big splat
-// where someone died fades to a faint mark that lasts until the round ends.
-const STAIN_FRESH_SECONDS = 3;
-const STAIN_FADE_SECONDS = 4;
-const SPLAT_MARK_ALPHA = 0.25;
 
 // Positions are in tiles (a whole number is a tile centre), speeds in tiles per second.
 interface Particle {

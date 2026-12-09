@@ -54,8 +54,8 @@ Running it in a cluster (for example Kubernetes):
 - To pick up a new version, restart it with `imagePullPolicy: Always` on `latest`, or point it
   at a new `sha-` tag.
 
-Move with the arrow keys or WASD. Drop a bomb with Space. Mute with M (or the button in the
-side panel). In online games, press Enter to chat, Enter again to send and Esc to close.
+Move with the arrow keys or WASD. Drop a bomb with Space. Use your special with E. Mute with M
+(or the button in the side panel). In online games, press Enter to chat, Enter again to send and Esc to close.
 
 ## Rules
 
@@ -64,6 +64,12 @@ side panel). In online games, press Enter to chat, Enter again to send and Esc t
 - A blast that reaches another bomb sets it off too.
 - Touching fire kills you.
 - Broken blocks sometimes drop a power-up: an extra bomb, more fire, or more speed.
+- Every map also hides one special under a block (`SPECIALS_PER_MAP`). Pick it up and press E
+  to use it; you keep it until the round ends. A blast that reaches it before you do destroys
+  it. Bots leave specials alone. The only special so far:
+  - **Kick:** kicks the bomb you stand on, or the one right in front of you, the way you face.
+    It slides until something stops it. At a wall, a block or a player it stops and waits out
+    its fuse; into another bomb or into fire it goes off at once.
 - The arena starts closing after 1:30 with 2 players, and sooner with more: 5 seconds less per
   extra player, down to 1:00 with 8. Walls fill in from the outside, one tile every 0.2 s, and
   a wall that lands on you kills you. Change the two ends with
@@ -82,7 +88,7 @@ side panel). In online games, press Enter to chat, Enter again to send and Esc t
   friends. Up to 8 players.
 - **Two links per room.** `?room=abc123` opens the game to play in a browser. `?pad=abc123`
   turns a phone into a controller: a d-pad and a bomb button, plus "I'm ready" and the theme
-  vote in the lobby. A phone shows no board, so it needs a screen everyone can see. It says
+  vote in the lobby. It has no button for specials (such as kick) yet. A phone shows no board, so it needs a screen everyone can see. It says
   "You're out!" (and vibrates, where the phone can) when its player dies. The lobby shows the
   phone link as a QR code too, so a phone can join by scanning it.
 - **Big screen, phones as controllers** on the menu makes that screen: a room where this
@@ -162,6 +168,7 @@ picks one, otherwise the game uses the last one you picked.
     "item.bomb": "item-bomb.svg",
     "item.fire": "item-fire.svg",
     "item.speed": "item-speed.svg",
+    "item.kick": "item-kick.svg",     // one per special, named after it
     "splat": "splat.svg",             // stain left where a player died
     "player.1": "player-1.svg",       // ...up to player.8
     "player.1.dead": "player-1-dead.svg"
@@ -204,11 +211,9 @@ don't contact Google Fonts.
 ## Roadmap
 
 1. Local game against bots. **Done.**
-2. Online rooms with theme votes and "I'm ready". **Done.** Still to do: run the Docker image
-   on a host (one copy, always on).
+2. Online rooms with theme votes and "I'm ready", running on a host. **Done.**
 3. Chat during an online game, so players can blame each other. Messages last only for that
    game. **Done.**
-4. Teams: 2 vs 2 and 4 vs 4.
 
 ### Later ideas
 
@@ -218,11 +223,12 @@ don't contact Google Fonts.
   pickups, countdown beeps and "GO", an alarm when the arena starts closing, a podium
   fanfare. Later, let each theme swap in its own sound
   files through `theme.json`, the same way it does art.
-- **Special actions.** A second action key for a power-up you can pick up, for example:
-  - Kick: walk into a bomb to send it sliding until it hits something.
+- **More specials.** Kick is in (see Rules); `src/game/specials.ts` says what a new one needs.
+  Ideas:
   - Shield: a split second where you can't die, so you can escape a blast you'd otherwise
     walk into. It should be short and run out, so it saves you once rather than making you
     safe for long.
+  - Bots that use specials.
 
 ## License
 

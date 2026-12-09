@@ -3,15 +3,10 @@ import type { MatchPlayer, MatchState } from "../game/match.ts";
 import { movePlayer, speedPerTick } from "../game/movement.ts";
 import type { Dir, Point, RoundPlayer } from "../game/types.ts";
 import { applySnapshot, type ClientMessage, type Snapshot } from "../net/protocol.ts";
+import { CORRECTION_PER_SECOND, MAX_CATCH_UP_MS, MAX_KEPT_INPUTS, SNAP_TILES } from "./constants.ts";
 import type { MatchSession, MatchView } from "./localMatch.ts";
 
 const STEP_MS = 1000 / TICK_RATE;
-const MAX_CATCH_UP_MS = 250;
-const MAX_KEPT_INPUTS = 120;
-// When the server disagrees with where we drew our player, small differences slide away over
-// about a tenth of a second; anything bigger than this jumps straight to the right place.
-const SNAP_TILES = 1;
-const CORRECTION_PER_SECOND = 12;
 
 interface SentInput {
   seq: number;
@@ -86,7 +81,7 @@ export const createNetMatch = (
       while (sinceTick >= STEP_MS) {
         sinceTick -= STEP_MS;
         const input = readInput();
-        send({ type: "input", seq, dir: input.dir, bomb: input.bomb });
+        send({ type: "input", seq, dir: input.dir, bomb: input.bomb, action: input.action });
         sent.push({ seq, dir: input.dir });
         seq++;
       }
