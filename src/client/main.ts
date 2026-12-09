@@ -27,6 +27,7 @@ const nameInput = byId<HTMLInputElement>("name");
 const botsSelect = byId<HTMLSelectElement>("bots");
 const menuError = byId("menu-error");
 const playOnlineButton = byId<HTMLButtonElement>("play-online");
+const joinRoomButton = byId<HTMLButtonElement>("join-room");
 const leaveButton = byId<HTMLButtonElement>("leave");
 const muteButton = byId<HTMLButtonElement>("mute");
 const roomLink = byId<HTMLInputElement>("room-link");
@@ -98,7 +99,10 @@ const main = async () => {
     endGame();
     chat.close();
     clearThemeStyles();
-    playOnlineButton.textContent = inviteRoom ? "Join the game" : "Play online";
+    // Opened from a friend's room link, the menu only asks for a name and a theme vote.
+    form.classList.toggle("is-invite", inviteRoom !== null);
+    byId("menu-modes").hidden = inviteRoom !== null;
+    joinRoomButton.hidden = inviteRoom === null;
     menuError.textContent = error ?? "";
     menuError.hidden = !error;
     showScreen(menuScreen);
@@ -279,13 +283,21 @@ const main = async () => {
   }
   byId("play-screen").addEventListener("click", () => goScreen(null));
 
+  // Enter in the name field would press the first button in the form, Play vs bots. Make it
+  // press the main one instead.
+  nameInput.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    (inviteRoom ? joinRoomButton : playOnlineButton).click();
+  });
+
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const name = nameInput.value.trim();
     if (!name) return;
     localStorage.setItem(NAME_KEY, name);
     localStorage.setItem(BOTS_KEY, botsSelect.value);
-    if (e.submitter === playOnlineButton) goOnline(name);
+    if (e.submitter === playOnlineButton || e.submitter === joinRoomButton) goOnline(name);
     else startLocalGame(name, Number(botsSelect.value));
   });
 

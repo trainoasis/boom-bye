@@ -88,12 +88,14 @@ body {
 
 .menu {
   position: relative;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   isolation: isolate;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  /* "safe" keeps the top reachable when the menu is taller than a phone screen. */
+  justify-content: safe center;
   gap: 20px;
   padding: 20px;
 }
@@ -172,7 +174,68 @@ body {
   display: flex;
   flex-direction: column;
   gap: 16px;
+  width: min(820px, 100%);
+}
+
+.menu-form.is-invite {
   width: min(460px, 100%);
+}
+
+.menu-you {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.menu-form.is-invite .menu-you {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.menu-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.menu-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 2px solid var(--bb-panel-border);
+  border-radius: calc(var(--bb-radius) * 0.75);
+}
+
+.menu-mode h2 {
+  margin: 0;
+  font-size: 20px;
+}
+
+/* The text grows so the buttons line up along the bottom of all three cards. */
+.menu-mode p {
+  flex: 1;
+  margin: 0;
+  color: var(--bb-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.menu-form .menu-inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.menu-inline select {
+  flex: 1;
+}
+
+@media (max-width: 760px) {
+  .menu-you,
+  .menu-modes {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* The browser's own arrow sits on the very edge, so draw one with room around it. */
