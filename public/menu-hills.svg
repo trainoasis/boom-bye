@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="200" viewBox="0 0 1200 200" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#151824" stop-opacity="0"/>
+      <stop offset="1" stop-color="#151824" stop-opacity="0.75"/>
+    </linearGradient>
+  </defs>
+  <!-- Haze over the horizon, then distant hills in front of everything -->
+  <rect width="1200" height="110" fill="url(#haze)"/>
+  <path d="M0 105 C 120 80, 230 92, 330 102 C 430 112, 520 95, 620 104 C 720 113, 840 86, 960 98 C 1060 108, 1130 94, 1200 100 L 1200 200 L 0 200 Z" fill="#0e1119"/>
+</svg>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="700" viewBox="0 0 600 700">
+  <defs>
+    <!-- Breaks up the round puffs a little, then softens them like distant smoke. -->
+    <filter id="smoke" x="-15%" y="-15%" width="130%" height="130%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.022" numOctaves="4" seed="11" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation="3.2"/>
+    </filter>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <linearGradient id="column" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2a1f22"/>
+      <stop offset="0.35" stop-color="#6e3a28"/>
+      <stop offset="0.5" stop-color="#a5583a"/>
+      <stop offset="0.65" stop-color="#6e3a28"/>
+      <stop offset="1" stop-color="#2a1f22"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Column, with a soft glow climbing up its middle -->
+  <g filter="url(#smoke)">
+    <path d="M262 700 C 268 590, 272 470, 278 330 L 322 330 C 328 470, 332 590, 338 700 Z" fill="url(#column)"/>
+    <ellipse cx="300" cy="455" rx="78" ry="17" fill="#4a2e26"/>
+  </g>
+  <ellipse cx="300" cy="520" rx="18" ry="170" fill="#ff9a50" opacity="0.32" filter="url(#glow)"/>
+
+  <!-- Cap: dark smoke outside, lit orange from the fire underneath -->
+  <g filter="url(#smoke)">
+    <g fill="#2b2023">
+      <circle cx="140" cy="250" r="78"/><circle cx="205" cy="190" r="98"/><circle cx="300" cy="160" r="112"/>
+      <circle cx="395" cy="190" r="98"/><circle cx="460" cy="250" r="78"/><circle cx="300" cy="275" r="104"/>
+      <circle cx="210" cy="280" r="80"/><circle cx="390" cy="280" r="80"/>
+    </g>
+    <g fill="#6a3527">
+      <circle cx="175" cy="265" r="62"/><circle cx="240" cy="215" r="80"/><circle cx="360" cy="215" r="80"/>
+      <circle cx="425" cy="265" r="62"/><circle cx="300" cy="280" r="92"/>
+    </g>
+    <g fill="#b0603a">
+      <circle cx="230" cy="285" r="52"/><circle cx="300" cy="295" r="66"/><circle cx="370" cy="285" r="52"/>
+    </g>
+    <g fill="#3a2a2c" opacity="0.8">
+      <circle cx="245" cy="140" r="60"/><circle cx="330" cy="125" r="66"/><circle cx="400" cy="160" r="48"/>
+    </g>
+  </g>
+  <!-- Fire showing through the underside -->
+  <ellipse cx="300" cy="318" rx="150" ry="38" fill="#ff9a50" opacity="0.5" filter="url(#glow)"/>
+  <ellipse cx="300" cy="300" rx="60" ry="30" fill="#ffd08a" opacity="0.45" filter="url(#glow)"/>
+
+  <!-- Debris rolling out at the base (mostly behind the hills) -->
+  <g filter="url(#smoke)" fill="#3e2824">
+    <ellipse cx="300" cy="690" rx="230" ry="40"/>
+    <circle cx="130" cy="680" r="34"/><circle cx="200" cy="664" r="46"/><circle cx="400" cy="664" r="46"/><circle cx="470" cy="680" r="34"/>
+  </g>
+</svg>
