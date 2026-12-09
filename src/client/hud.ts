@@ -12,7 +12,7 @@ const POWERS: Array<{ item: ItemKind; label: string; value: (p: RoundPlayer) => 
   { item: "speed", label: "Speed", value: (p) => p.speedLevel },
 ];
 
-const SPECIAL_LABELS: Record<SpecialKind, string> = { kick: "Kick" };
+export const SPECIAL_LABELS: Record<SpecialKind, string> = { kick: "Kick" };
 // "KeyE" is shown as "E".
 const ACTION_KEY_LABEL = ACTION_KEYS[0].replace(/^Key/, "");
 

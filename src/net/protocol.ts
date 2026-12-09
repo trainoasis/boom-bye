@@ -2,7 +2,16 @@
 // The server runs the match; browsers only send what their player wants to do.
 
 import type { MatchPhase, MatchPlayer, MatchState, Standing } from "../game/match.ts";
-import { DIRS, type Bomb, type Dir, type ItemKind, type RoundPlayer, type RoundState, type Tile } from "../game/types.ts";
+import {
+  DIRS,
+  type Bomb,
+  type Dir,
+  type ItemKind,
+  type RoundPlayer,
+  type RoundState,
+  type SpecialKind,
+  type Tile,
+} from "../game/types.ts";
 import { MAX_CHAT_LENGTH, MAX_NAME_LENGTH } from "./constants.ts";
 
 export const THEME_IDS = ["slavic", "space", "library"] as const;
@@ -58,8 +67,9 @@ export type ServerMessage =
   // `you` is null for a big screen.
   | { type: "start"; theme: ThemeId; players: MatchPlayer[]; you: number | null }
   | { type: "state"; snapshot: Snapshot }
-  // Sent to a phone controller when its player dies or comes back for a new round.
-  | { type: "alive"; alive: boolean }
+  // Sent to a phone controller when its player dies, comes back for a new round, or picks up
+  // or loses a special.
+  | { type: "player"; alive: boolean; special: SpecialKind | null }
   | { type: "chat"; lines: ChatLine[] }
   | { type: "error"; code: ErrorCode }
   | { type: "pong" };

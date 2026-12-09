@@ -470,7 +470,52 @@ body {
   touch-action: none;
 }
 
-.pad-bomb.is-pressed {
+.pad-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+@media (orientation: portrait) {
+  .pad-buttons {
+    flex-direction: row;
+  }
+}
+
+.pad-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: min(26vmin, 140px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0;
+  background: var(--bb-accent);
+  color: var(--bb-accent-text);
+  font: inherit;
+  font-size: clamp(13px, 4vmin, 20px);
+  font-weight: 800;
+  box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
+  touch-action: none;
+}
+
+.pad-action:disabled {
+  background: var(--bb-panel);
+  color: var(--bb-muted);
+  box-shadow: none;
+}
+
+.pad-action-icon {
+  width: 50%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.pad-bomb.is-pressed,
+.pad-action.is-pressed {
   translate: 0 6px;
   box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
 }

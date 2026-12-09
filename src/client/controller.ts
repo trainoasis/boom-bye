@@ -1,10 +1,12 @@
 import { TICK_RATE } from "../game/constants.ts";
 import { MAX_NAME_LENGTH } from "../net/constants.ts";
+import type { SpecialKind } from "../game/types.ts";
 import type { ServerMessage } from "../net/protocol.ts";
 import { byId, h } from "./dom.ts";
+import { SPECIAL_LABELS } from "./hud.ts";
 import { lobbyStatus, type LobbyMessage } from "./lobby.ts";
 import { connectToRoom, ERROR_TEXT, hasSeatIn, type RoomConnection } from "./net.ts";
-import type { Theme } from "./theme.ts";
+import { spriteUrl, type Theme } from "./theme.ts";
 import { renderThemePicker } from "./themePicker.ts";
 import { createTouchPad } from "./touchPad.ts";
 
@@ -21,7 +23,9 @@ export const runController = (room: string, themes: Theme[]) => {
   const gameView = byId("pad-game");
   const readyButton = byId<HTMLButtonElement>("pad-ready");
   const banner = byId("connection-banner");
-  const pad = createTouchPad(byId("pad-dpad"), byId("pad-bomb"));
+  const actionButton = byId<HTMLButtonElement>("pad-action");
+  const pad = createTouchPad(byId("pad-dpad"), byId("pad-bomb"), actionButton);
+  let matchTheme: Theme | null = null;
 
   let connection: RoomConnection | null = null;
   let seatId: number | null = null;
@@ -35,6 +39,15 @@ export const runController = (room: string, themes: Theme[]) => {
     gameView.classList.toggle("is-out", !alive);
     byId("pad-out").hidden = alive;
     if (!alive) pad.release();
+  };
+
+  const showSpecial = (special: SpecialKind | null) => {
+    actionButton.disabled = special === null;
+    const src = special && matchTheme ? spriteUrl(matchTheme, `item.${special}`) : null;
+    const icon = h("img", "pad-action-icon");
+    icon.alt = "";
+    if (src) icon.src = src;
+    actionButton.replaceChildren(...(src ? [icon] : []), special ? SPECIAL_LABELS[special] : "No special");
   };
 
   const show = (view: HTMLElement) => {
@@ -83,9 +96,10 @@ export const runController = (room: string, themes: Theme[]) => {
 
   const showGame = (msg: Extract<ServerMessage, { type: "start" }>) => {
     if (msg.you === null) return;
-    const theme = themes.find((t) => t.id === msg.theme);
-    playerLine(byId("pad-player"), msg.players[msg.you].name, theme?.playerColors[msg.you] ?? null, gameView);
+    matchTheme = themes.find((t) => t.id === msg.theme) ?? null;
+    playerLine(byId("pad-player"), msg.players[msg.you].name, matchTheme?.playerColors[msg.you] ?? null, gameView);
     showAlive(true);
+    showSpecial(null);
     show(gameView);
     if (playing) return;
     playing = true;
@@ -123,9 +137,10 @@ export const runController = (room: string, themes: Theme[]) => {
       case "start":
         showGame(msg);
         return;
-      case "alive":
+      case "player":
         if (!msg.alive && !gameView.classList.contains("is-out")) navigator.vibrate?.([200, 80, 200]);
         showAlive(msg.alive);
+        showSpecial(msg.special);
         return;
       case "error":
         leave(ERROR_TEXT[msg.code]);

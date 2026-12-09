@@ -379,14 +379,14 @@ describe("room", () => {
     room.handle(a.conn, { type: "bots", on: false }, 0);
     room.handle(a.conn, { type: "ready", ready: true }, 0);
     room.handle(b.conn, { type: "ready", ready: true }, 0);
-    expect(a.all("alive").map((m) => m.alive)).toEqual([true]);
+    expect(a.all("player").map((m) => m.alive)).toEqual([true]);
 
     // Ana stands still on her own bomb until it goes off.
     let t = run(room, 0, (COUNTDOWN_TICKS + 1) * STEP);
     room.handle(a.conn, { type: "input", seq: 0, dir: null, bomb: true, action: false }, t);
     t = run(room, t, 4000);
     expect(lastSnapshot(b).round.players[0].alive).toBe(false);
-    expect(a.all("alive").map((m) => m.alive)).toEqual([true, false]);
+    expect(a.all("player").map((m) => m.alive)).toEqual([true, false]);
   });
 
   it("stays open while only a big screen is in it", () => {
