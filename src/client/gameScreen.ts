@@ -10,6 +10,7 @@ import type { Theme } from "./theme.ts";
 interface GameScreenElements {
   canvas: HTMLCanvasElement;
   hud: HTMLElement;
+  powers: HTMLElement;
   overlay: HTMLElement;
 }
 
@@ -24,7 +25,7 @@ export const runGameScreen = (
   const keyboard = createKeyboard();
   const playSounds = createMatchSounds(sound, theme.walkSound);
   const renderer = createRenderer(elements.canvas, theme);
-  const hud = createHud(elements.hud, theme);
+  const hud = createHud(elements.hud, elements.powers, theme);
   const overlay = createOverlay(elements.overlay, theme, actions);
 
   let last = performance.now();

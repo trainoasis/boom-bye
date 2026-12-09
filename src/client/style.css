@@ -414,7 +414,6 @@ body {
 .sidebar {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
   gap: 16px;
   overflow: auto;
 }
@@ -440,9 +439,7 @@ body {
   font-size: 18px;
 }
 
-/* The side panel fills its height so the power legend can sit at the bottom. */
 .hud {
-  flex: 1;
   display: flex;
   flex-direction: column;
 }
@@ -464,7 +461,7 @@ body {
 
 .hud-players {
   list-style: none;
-  margin: 0 0 16px;
+  margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
@@ -494,6 +491,7 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* Pinned to the bottom of the side panel, just above the buttons. */
 .hud-powers {
   margin: auto 0 0;
   display: grid;
@@ -518,6 +516,46 @@ body {
   margin: 0;
   color: var(--bb-text);
   font-weight: 700;
+}
+
+/* Chat takes the space between the scores and the power legend. */
+.chat {
+  flex: 1;
+  min-height: 120px;
+  margin: 24px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* New lines sit at the bottom, just above the text box. */
+.chat-log {
+  list-style: none;
+  margin: auto 0 0;
+  padding: 0;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.chat-name {
+  color: var(--player-color);
+  font-weight: 700;
+}
+
+.chat-input {
+  width: 100%;
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 10px;
+  border-radius: calc(var(--bb-radius) * 0.75);
+  border: 1px solid var(--bb-panel-border);
+  background-color: var(--bb-field-bg);
+  color: var(--bb-text);
 }
 
 .stage {

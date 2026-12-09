@@ -55,7 +55,7 @@ Running it in a cluster (for example Kubernetes):
   at a new `sha-` tag.
 
 Move with the arrow keys or WASD. Drop a bomb with Space. Mute with M (or the button in the
-side panel).
+side panel). In online games, press Enter to chat, Enter again to send and Esc to close.
 
 ## Rules
 
@@ -197,7 +197,8 @@ don't contact Google Fonts.
 1. Local game against bots. **Done.**
 2. Online rooms with theme votes and "I'm ready". **Done.** Still to do: run the Docker image
    on a host (one copy, always on).
-3. Chat during a game, so players can blame each other. Messages last only for that game.
+3. Chat during an online game, so players can blame each other. Messages last only for that
+   game. **Done.**
 4. Teams: 2 vs 2 and 4 vs 4.
 
 ### Later ideas

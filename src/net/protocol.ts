@@ -13,6 +13,9 @@ export const MIN_PLAYERS = 2;
 export const FILL_WITH_BOTS_TO = 4;
 export const MAX_SEATS = MAX_PLAYERS;
 export const MAX_NAME_LENGTH = 16;
+export const MAX_CHAT_LENGTH = 120;
+// Each player may send one chat message per this long.
+export const CHAT_COOLDOWN_MS = 1000;
 export const ROOM_CODE_LENGTH = 6;
 const ROOM_CODE = /^[a-z0-9]{6}$/;
 const TOKEN = /^[a-f0-9]{32}$/;
@@ -27,8 +30,15 @@ export type ClientMessage =
   // Sent once per game tick while playing. `seq` counts up, so the server can say which
   // inputs it has used (see Snapshot.acks).
   | { type: "input"; seq: number; dir: Dir | null; bomb: boolean }
+  | { type: "chat"; text: string }
   | { type: "leave" }
   | { type: "ping" };
+
+// `from` is the sender's player id in the running match.
+export interface ChatLine {
+  from: number;
+  text: string;
+}
 
 export interface LobbySeat {
   id: number;
@@ -49,6 +59,7 @@ export type ServerMessage =
   | { type: "lobby"; seats: LobbySeat[]; playing: boolean; bots: boolean }
   | { type: "start"; theme: ThemeId; players: MatchPlayer[]; you: number }
   | { type: "state"; snapshot: Snapshot }
+  | { type: "chat"; lines: ChatLine[] }
   | { type: "error"; code: ErrorCode }
   | { type: "pong" };
 
@@ -56,12 +67,16 @@ const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "obj
 
 export const isThemeId = (v: unknown): v is ThemeId => (THEME_IDS as readonly unknown[]).includes(v);
 
-export const cleanName = (v: unknown): string | null => {
+// Names and chat are shown to other players, so control characters are dropped.
+const cleanText = (v: unknown, maxLength: number): string | null => {
   if (typeof v !== "string") return null;
-  // Names are shown to other players, so control characters are dropped.
-  const name = [...v].filter((c) => c >= " " && c !== "\u007f").join("").trim().slice(0, MAX_NAME_LENGTH);
-  return name.length > 0 ? name : null;
+  const chars = [...v].filter((c) => c >= " " && c !== "\u007f");
+  const text = [...chars.join("").trim()].slice(0, maxLength).join("").trimEnd();
+  return text.length > 0 ? text : null;
 };
+
+export const cleanName = (v: unknown) => cleanText(v, MAX_NAME_LENGTH);
+export const cleanChat = (v: unknown) => cleanText(v, MAX_CHAT_LENGTH);
 
 // Anything that doesn't match exactly is dropped.
 export const parseClientMessage = (raw: string): ClientMessage | null => {
@@ -96,6 +111,10 @@ export const parseClientMessage = (raw: string): ClientMessage | null => {
       if (typeof bomb !== "boolean") return null;
       if (dir !== null && !(DIRS as readonly unknown[]).includes(dir)) return null;
       return { type: "input", seq, dir: dir as Dir | null, bomb };
+    }
+    case "chat": {
+      const text = cleanChat(data.text);
+      return text ? { type: "chat", text } : null;
     }
     case "leave":
       return { type: "leave" };

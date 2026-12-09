@@ -19,6 +19,8 @@ describe("parseClientMessage", () => {
     ["input without a bomb flag", JSON.stringify({ type: "input", seq: 1, dir: "up" })],
     ["ready that isn't true or false", JSON.stringify({ type: "ready", ready: "yes" })],
     ["bots switch that isn't true or false", JSON.stringify({ type: "bots", on: 1 })],
+    ["empty chat", JSON.stringify({ type: "chat", text: " \n\t " })],
+    ["chat that isn't text", JSON.stringify({ type: "chat", text: 42 })],
   ])("drops %s", (_, raw) => {
     expect(parseClientMessage(raw)).toBeNull();
   });
@@ -26,6 +28,12 @@ describe("parseClientMessage", () => {
   it("cleans names: no control characters, trimmed, at most 16 characters", () => {
     const msg = parseClientMessage(JSON.stringify({ type: "create", name: "  Du\u0007šan the very long name  " }));
     expect(msg).toEqual({ type: "create", name: "Dušan the very l", vote: null });
+  });
+
+  it("cleans chat: no control characters, trimmed, at most 120 characters", () => {
+    const long = "ha".repeat(100);
+    expect(parseClientMessage(JSON.stringify({ type: "chat", text: "  a\u0000\nb  " }))).toEqual({ type: "chat", text: "ab" });
+    expect(parseClientMessage(JSON.stringify({ type: "chat", text: long }))).toEqual({ type: "chat", text: long.slice(0, 120) });
   });
 
   it("ignores a vote for a theme that doesn't exist and a malformed token", () => {

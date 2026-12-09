@@ -1,5 +1,6 @@
 import "./style.css";
 import { FILL_WITH_BOTS_TO, isRoomCode, THEME_IDS, type ErrorCode, type ServerMessage, type ThemeId } from "../net/protocol.ts";
+import { createChat } from "./chat.ts";
 import { byId } from "./dom.ts";
 import { runGameScreen } from "./gameScreen.ts";
 import { SPEAKER_OFF, SPEAKER_ON } from "./icons.ts";
@@ -36,7 +37,7 @@ const muteButton = byId<HTMLButtonElement>("mute");
 const roomLink = byId<HTMLInputElement>("room-link");
 const readyButton = byId<HTMLButtonElement>("ready");
 const banner = byId("connection-banner");
-const gameElements = { canvas: byId<HTMLCanvasElement>("board"), hud: byId("hud"), overlay: byId("overlay") };
+const gameElements = { canvas: byId<HTMLCanvasElement>("board"), hud: byId("hud"), powers: byId("powers"), overlay: byId("overlay") };
 
 const showScreen = (screen: HTMLElement) => {
   for (const s of [menuScreen, lobbyScreen, gameScreen]) s.hidden = s !== screen;
@@ -72,7 +73,7 @@ const main = async () => {
     muteButton.blur();
   });
   window.addEventListener("keydown", (e) => {
-    if (e.code === "KeyM" && !e.repeat && !gameScreen.hidden) toggleMute();
+    if (e.code === "KeyM" && !e.repeat && !gameScreen.hidden && !(e.target instanceof HTMLInputElement)) toggleMute();
   });
   showMute();
 
@@ -93,6 +94,7 @@ const main = async () => {
 
   const showMenu = (error: string | null = null) => {
     endGame();
+    chat.close();
     clearThemeStyles();
     playOnlineButton.textContent = inviteRoom ? "Join the game" : "Play online";
     menuError.textContent = error ?? "";
@@ -126,6 +128,10 @@ const main = async () => {
   let netMatch: ReturnType<typeof createNetMatch> | null = null;
   let matchTheme: Theme = theme;
   let myVote: ThemeId | null = null;
+  const chat = createChat(
+    { root: byId("chat"), log: byId("chat-log"), form: byId<HTMLFormElement>("chat-form"), input: byId<HTMLInputElement>("chat-input") },
+    (text) => connection?.send({ type: "chat", text }),
+  );
 
   const botsToggle = byId<HTMLInputElement>("lobby-bots");
   byId("lobby-bots-label").textContent = `Fill up to ${FILL_WITH_BOTS_TO} players with bots`;
@@ -146,6 +152,7 @@ const main = async () => {
 
   const showLobby = () => {
     endGame();
+    chat.close();
     clearThemeStyles();
     showScreen(lobbyScreen);
     if (lobby) renderLobby(lobbyElements, lobby, seatId, themes);
@@ -174,6 +181,7 @@ const main = async () => {
         const send = (m: Parameters<RoomConnection["send"]>[0]) => connection?.send(m);
         netMatch = createNetMatch(msg.players, msg.you, send);
         matchTheme = themeById(msg.theme) ?? themes[0];
+        chat.open(msg.players, matchTheme);
         return;
       }
       case "state": {
@@ -186,6 +194,9 @@ const main = async () => {
         stopGame = runGameScreen(netMatch, matchTheme, gameElements, { menu: () => leaveOnline(), menuLabel: "Leave" }, sound);
         return;
       }
+      case "chat":
+        chat.add(msg.lines);
+        return;
       case "error":
         leaveOnline(ERROR_TEXT[msg.code]);
         return;

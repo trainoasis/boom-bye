@@ -4,11 +4,13 @@ import { pickBotNames } from "../src/game/botNames.ts";
 import { createMatch, stepMatch, type MatchPlayer, type MatchState } from "../src/game/match.ts";
 import type { Dir, PlayerInput } from "../src/game/types.ts";
 import {
+  CHAT_COOLDOWN_MS,
   encodeSnapshot,
   FILL_WITH_BOTS_TO,
   MAX_SEATS,
   MIN_PLAYERS,
   THEME_IDS,
+  type ChatLine,
   type ClientMessage,
   type LobbySeat,
   type ServerMessage,
@@ -29,6 +31,8 @@ const MAX_QUEUED_INPUTS = 30;
 // Browsers send an input every tick. If none arrive for this long (a hidden tab, a stalled
 // connection), the player stops rather than walking on into whatever is ahead.
 const INPUT_TIMEOUT_TICKS = Math.round(TICK_RATE / 2);
+// Chat sent during a match, replayed to anyone who reconnects. Older lines are dropped.
+const MAX_CHAT_LINES = 50;
 
 // One player's connection. `droppable` messages may be skipped for a slow connection,
 // because the next game state replaces them anyway.
@@ -54,6 +58,7 @@ interface Seat {
   // Seq of the last input used, sent back so the browser knows which inputs still count.
   ack: number;
   ticksWithoutInput: number;
+  lastChatAt: number;
 }
 
 interface QueuedInput {
@@ -79,6 +84,7 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
   let seats: Seat[] = [];
   let nextSeatId = 1;
   let match: MatchState | null = null;
+  let chat: ChatLine[] = [];
   let theme: ThemeId = THEME_IDS[0];
   let fillWithBots = true;
   let lastStepAt = now;
@@ -108,7 +114,9 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
   };
 
   const sendStart = (s: Seat) => {
-    if (match && s.matchId !== null) send(s.conn, { type: "start", theme, players: match.players, you: s.matchId });
+    if (!match || s.matchId === null) return;
+    send(s.conn, { type: "start", theme, players: match.players, you: s.matchId });
+    if (chat.length > 0) send(s.conn, { type: "chat", lines: chat });
   };
 
   // Most votes wins; a tie (or no votes at all) is settled at random.
@@ -130,6 +138,7 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
     const botNames = pickBotNames(botCount, players.map((p) => p.name), { seed: Math.floor(random() * 2 ** 31) });
     botNames.forEach((name) => players.push({ id: players.length, name, isBot: true }));
     match = createMatch(players, Math.floor(random() * 2 ** 31));
+    chat = [];
     lastStepAt = at;
     podiumUntil = null;
     seats.forEach(sendStart);
@@ -139,6 +148,7 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
 
   const backToLobby = (at: number) => {
     match = null;
+    chat = [];
     for (const s of seats) {
       Object.assign(s, { ready: false, matchId: null, ...freshInput() });
       if (!s.conn) s.leftAt ??= at;
@@ -199,6 +209,7 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
         leftAt: null,
         matchId: null,
         ...freshInput(),
+        lastChatAt: -Infinity,
       };
       seats.push(seat);
       send(conn, { type: "welcome", room: code, seatId: seat.id, token: seat.token });
@@ -233,6 +244,15 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
             const dropped = seat.queue.shift();
             if (dropped?.bomb) seat.queue[0].bomb = true;
           }
+          return;
+        }
+        case "chat": {
+          if (!match || seat.matchId === null || at - seat.lastChatAt < CHAT_COOLDOWN_MS) return;
+          seat.lastChatAt = at;
+          const line: ChatLine = { from: seat.matchId, text: msg.text };
+          chat.push(line);
+          if (chat.length > MAX_CHAT_LINES) chat.shift();
+          for (const s of seats) if (s.matchId !== null) send(s.conn, { type: "chat", lines: [line] });
           return;
         }
         case "ping":
@@ -301,6 +321,7 @@ export const createRoom = (code: string, now: number, random: () => number = Mat
       }
       seats = [];
       match = null;
+      chat = [];
       closed = true;
     },
   };

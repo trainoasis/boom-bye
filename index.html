@@ -39,7 +39,7 @@
             <button type="submit" id="play-bots" class="btn">Play vs bots</button>
           </div>
         </form>
-        <p class="muted">Move with the arrow keys or WASD. Drop a bomb with Space. Mute with M.</p>
+        <p class="muted">Move with the arrow keys or WASD. Drop a bomb with Space. Mute with M. Chat with Enter in online games.</p>
       </section>
 
       <section id="lobby" class="screen menu" hidden>
@@ -73,6 +73,13 @@
       <section id="game" class="screen game" hidden>
         <aside class="sidebar panel">
           <div id="hud" class="hud"></div>
+          <div id="chat" class="chat" hidden>
+            <ol id="chat-log" class="chat-log" aria-live="polite"></ol>
+            <form id="chat-form">
+              <input id="chat-input" class="chat-input" autocomplete="off" spellcheck="false" placeholder="Enter to chat, Esc to close" aria-label="Chat message" />
+            </form>
+          </div>
+          <dl id="powers" class="hud-powers"></dl>
           <div class="sidebar-actions">
             <button id="mute" type="button" class="btn icon-btn"></button>
             <button id="leave" type="button" class="btn">Leave</button>

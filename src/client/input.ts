@@ -40,10 +40,15 @@ export const createKeyboard = (): Keyboard => {
   const onBlur = () => {
     held.length = 0;
   };
+  // Typing in a text box (the chat) lets go of every direction, so the player stops.
+  const onFocusIn = (e: FocusEvent) => {
+    if (e.target instanceof HTMLInputElement) held.length = 0;
+  };
 
   window.addEventListener("keydown", onDown);
   window.addEventListener("keyup", onUp);
   window.addEventListener("blur", onBlur);
+  window.addEventListener("focusin", onFocusIn);
 
   return {
     read: () => {
@@ -56,6 +61,7 @@ export const createKeyboard = (): Keyboard => {
       window.removeEventListener("keydown", onDown);
       window.removeEventListener("keyup", onUp);
       window.removeEventListener("blur", onBlur);
+      window.removeEventListener("focusin", onFocusIn);
     },
   };
 };

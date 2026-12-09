@@ -14,7 +14,7 @@ const POWERS: Array<{ item: ItemKind; label: string; value: (p: RoundPlayer) => 
 const clock = (seconds: number) =>
   `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 
-export const createHud = (root: HTMLElement, theme: Theme) => {
+export const createHud = (root: HTMLElement, powersRoot: HTMLElement, theme: Theme) => {
   let shown = "";
 
   return (view: MatchView) => {
@@ -66,17 +66,15 @@ export const createHud = (root: HTMLElement, theme: Theme) => {
         ? h("div", "hud-timer", clock(secondsLeft))
         : h("div", "hud-timer is-closing", "Closing!"),
       h("ol", "hud-players", ...rows),
-      h(
-        "dl",
-        "hud-powers",
-        ...POWERS.flatMap(({ item, label, value }) => {
-          const src = spriteUrl(theme, `item.${item}`);
-          const icon = h("img", "hud-power-icon");
-          icon.alt = "";
-          if (src) icon.src = src;
-          return [h("dt", "", ...(src ? [icon] : []), label), h("dd", "", String(value(me)))];
-        }),
-      ),
+    );
+    powersRoot.replaceChildren(
+      ...POWERS.flatMap(({ item, label, value }) => {
+        const src = spriteUrl(theme, `item.${item}`);
+        const icon = h("img", "hud-power-icon");
+        icon.alt = "";
+        if (src) icon.src = src;
+        return [h("dt", "", ...(src ? [icon] : []), label), h("dd", "", String(value(me)))];
+      }),
     );
 
     // Slide rows from their old place to the new one, so a reorder is easy to follow.

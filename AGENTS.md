@@ -26,7 +26,8 @@ levels from an existing game.
     server snapshots into the same `MatchSession` the bot game uses, and predicts your own
     player by replaying unacknowledged inputs with `movePlayer`. Movement must stay exactly the
     same on server and browser, so keep `movement.ts` free of anything only one side has.
-    `lobby.ts` draws the lobby.
+    `lobby.ts` draws the lobby. `chat.ts` is the in-game chat box (online games only); the
+    server keeps the match's chat and forgets it when the match ends.
 - `src/net/protocol.ts` defines every message between browser and server and checks what
   browsers send. Snapshots leave out what players shouldn't see (items under blocks, the seed).
 - `server/` runs online rooms: `room.ts` (seats, ready, votes, the match loop; no sockets, so it

@@ -228,6 +228,66 @@ describe("room", () => {
     expect(a.all("start")).toHaveLength(2);
   });
 
+  it("sends chat to everyone in the match, from the sender's player id", () => {
+    const { room, a, b } = twoReady();
+    const waiting = fakeConn();
+    room.join(waiting.conn, "Cene", null, null, 0);
+    room.handle(b.conn, { type: "chat", text: "your fault" }, 100);
+    const lines = [{ from: 1, text: "your fault" }];
+    expect(a.last("chat")?.lines).toEqual(lines);
+    expect(b.last("chat")?.lines).toEqual(lines);
+    expect(waiting.all("chat")).toHaveLength(0);
+    room.handle(waiting.conn, { type: "chat", text: "let me in" }, 100);
+    expect(a.all("chat")).toHaveLength(1);
+  });
+
+  it("ignores chat in the lobby", () => {
+    const room = createRoom("abcdef", 0, () => 0);
+    const a = fakeConn();
+    room.join(a.conn, "Ana", null, null, 0);
+    room.handle(a.conn, { type: "chat", text: "hello?" }, 0);
+    expect(a.all("chat")).toHaveLength(0);
+  });
+
+  it("allows one chat message per second from each player", () => {
+    const { room, a, b } = twoReady();
+    room.handle(a.conn, { type: "chat", text: "one" }, 1000);
+    room.handle(a.conn, { type: "chat", text: "too fast" }, 1999);
+    room.handle(b.conn, { type: "chat", text: "mine" }, 1999);
+    room.handle(a.conn, { type: "chat", text: "two" }, 2000);
+    expect(a.all("chat").flatMap((m) => m.lines.map((l) => l.text))).toEqual(["one", "mine", "two"]);
+  });
+
+  it("replays the match's chat to a player who reconnects", () => {
+    const { room, a, b } = twoReady();
+    room.handle(a.conn, { type: "chat", text: "one" }, 0);
+    room.handle(b.conn, { type: "chat", text: "two" }, 0);
+    room.disconnect(b.conn, 100);
+    const again = fakeConn();
+    room.join(again.conn, "Bor", b.last("welcome")?.token ?? null, null, 200);
+    expect(again.messages.map((m) => m.type).slice(0, 3)).toEqual(["welcome", "start", "chat"]);
+    expect(again.last("chat")?.lines).toEqual([
+      { from: 0, text: "one" },
+      { from: 1, text: "two" },
+    ]);
+  });
+
+  it("forgets the chat when the match ends", () => {
+    const { room, a, b } = twoReady();
+    room.handle(a.conn, { type: "chat", text: "gg" }, 0);
+    let t = 0;
+    while (a.last("lobby")?.playing !== false && t < 15 * 60_000) t = run(room, t, 5000);
+    room.handle(a.conn, { type: "chat", text: "anyone?" }, t);
+    expect(a.all("chat")).toHaveLength(1);
+    room.handle(a.conn, { type: "ready", ready: true }, t);
+    room.handle(b.conn, { type: "ready", ready: true }, t);
+    room.disconnect(b.conn, t);
+    const again = fakeConn();
+    room.join(again.conn, "Bor", b.last("welcome")?.token ?? null, null, t);
+    expect(again.all("start")).toHaveLength(1);
+    expect(again.all("chat")).toHaveLength(0);
+  });
+
   it("frees a lobby seat at once when a player leaves", () => {
     const room = createRoom("abcdef", 0);
     const a = fakeConn();
