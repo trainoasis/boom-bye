@@ -32,6 +32,28 @@ docker run -p 8080:8080 boom-bye   # open http://localhost:8080
 The container listens on port 8080 (or `PORT`), answers health checks on `/health`, and runs
 as a normal user. Run exactly one copy: rooms live in its memory.
 
+### Published image
+
+Every push to `main` runs the checks and, if they pass, publishes
+`ghcr.io/trainoasis/boom-bye` with the tags `latest` and `sha-<commit>`, for amd64 and arm64
+(`.github/workflows/image.yml`). The image is public, so no login is needed to pull it.
+
+Running it in a cluster (for example Kubernetes):
+
+- **One replica only**, and replace it rather than rolling it (`strategy: Recreate`), so two
+  copies never run at once. Rooms live in memory, so an update or restart ends games in
+  progress.
+- **Port 8080**: the game page and the WebSocket on `/ws` share it. The ingress must allow
+  WebSocket upgrades on `/ws`. Idle timeouts are no problem: browsers send a ping every 2
+  seconds.
+- **Health check**: `GET /health` returns `ok`.
+- **Resources**: about 100 MB of memory when idle; 128 MB requested and 256 MB as a limit is
+  plenty to start with.
+- No volumes, secrets or settings are needed. It runs as user `node` (uid 1000) and stops
+  within a second on SIGTERM.
+- To pick up a new version, restart it with `imagePullPolicy: Always` on `latest`, or point it
+  at a new `sha-` tag.
+
 Move with the arrow keys or WASD. Drop a bomb with Space. Mute with M (or the button in the
 side panel).
 
