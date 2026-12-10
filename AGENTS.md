@@ -39,7 +39,8 @@ levels from an existing game.
 - `server/` runs online rooms: `room.ts` (seats, big screens, ready, votes, the match loop; no sockets, so it
   is tested with fake connections), `socket.ts` (the `/ws` WebSocket, limits, heartbeat),
   `main.ts` (production server). In development a Vite plugin in `vite.config.ts` runs the
-  same rooms inside `npm run dev`.
+  same rooms inside `npm run dev`. Another plugin there adds Google Tag Manager (`GTM_ID`, for visit
+  counts) to built pages only, so dev visits aren't counted.
 - `public/themes/<id>/` holds the three themes: `slavic`, `space`, `library`.
 - `scripts/art/` generates the built-in theme art (`npm run art`).
 - `Dockerfile` builds the game and packs it with the server into one image (Node 24). If the
