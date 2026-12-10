@@ -478,12 +478,13 @@ body {
   touch-action: none;
 }
 
+/* Faint marks round the edge show the four directions; the knob does the steering. */
 .pad-arrow {
   position: absolute;
   width: 0;
   height: 0;
-  border: 7vmin solid transparent;
-  opacity: 0.55;
+  border: 3.5vmin solid transparent;
+  opacity: 0.35;
 }
 
 .pad-arrow.up {
@@ -540,6 +541,27 @@ body {
 
 .pad-dpad[data-dir="right"] .right {
   border-left-color: var(--bb-accent);
+}
+
+/* The knob sits in the middle and follows the thumb (--knob-x, --knob-y), then springs back. */
+.pad-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 42%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--player-color, var(--bb-accent));
+  box-shadow:
+    inset 0 -6px 0 rgba(0, 0, 0, 0.25),
+    0 6px 14px rgba(0, 0, 0, 0.45);
+  translate: calc(-50% + var(--knob-x, 0px)) calc(-50% + var(--knob-y, 0px));
+  transition: translate 120ms ease-out;
+  pointer-events: none;
+}
+
+.pad-dpad.is-held .pad-knob {
+  transition: none;
 }
 
 .pad-bomb {

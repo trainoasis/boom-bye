@@ -1,5 +1,5 @@
 import type { Dir, PlayerInput } from "../game/types.ts";
-import { DEAD_ZONE } from "./constants.ts";
+import { DEAD_ZONE, STICK_TRAVEL } from "./constants.ts";
 
 export interface TouchPad {
   read: () => PlayerInput;
@@ -8,7 +8,7 @@ export interface TouchPad {
 }
 
 // One finger on the pad steers by where it is from the middle, so it can slide from one
-// direction to the next without lifting. The bomb and action buttons take a second finger.
+// direction to the next without lifting. The knob follows the finger like a thumbstick. The bomb and action buttons take a second finger.
 export const createTouchPad = (pad: HTMLElement, bomb: HTMLElement, action: HTMLButtonElement): TouchPad => {
   let finger: number | null = null;
   let dir: Dir | null = null;
@@ -20,10 +20,17 @@ export const createTouchPad = (pad: HTMLElement, bomb: HTMLElement, action: HTML
     pad.dataset.dir = next ?? "";
   };
 
+  const moveKnob = (x: number, y: number) => {
+    pad.style.setProperty("--knob-x", `${x}px`);
+    pad.style.setProperty("--knob-y", `${y}px`);
+  };
+
   const aim = (e: PointerEvent) => {
     const r = pad.getBoundingClientRect();
     const dx = e.clientX - (r.left + r.width / 2);
     const dy = e.clientY - (r.top + r.height / 2);
+    const scale = Math.min(1, (r.width * STICK_TRAVEL) / (Math.hypot(dx, dy) || 1));
+    moveKnob(dx * scale, dy * scale);
     if (Math.hypot(dx, dy) < r.width * DEAD_ZONE) setDir(null);
     else if (Math.abs(dx) > Math.abs(dy)) setDir(dx > 0 ? "right" : "left");
     else setDir(dy > 0 ? "down" : "up");
@@ -34,15 +41,20 @@ export const createTouchPad = (pad: HTMLElement, bomb: HTMLElement, action: HTML
     if (finger !== null) return;
     finger = e.pointerId;
     pad.setPointerCapture(e.pointerId);
+    pad.classList.add("is-held");
     aim(e);
   };
   const onPadMove = (e: PointerEvent) => {
     if (e.pointerId === finger) aim(e);
   };
-  const onPadUp = (e: PointerEvent) => {
-    if (e.pointerId !== finger) return;
+  const letGo = () => {
     finger = null;
     setDir(null);
+    pad.classList.remove("is-held");
+    moveKnob(0, 0);
+  };
+  const onPadUp = (e: PointerEvent) => {
+    if (e.pointerId === finger) letGo();
   };
   const onBombDown = (e: PointerEvent) => {
     e.preventDefault();
@@ -79,8 +91,7 @@ export const createTouchPad = (pad: HTMLElement, bomb: HTMLElement, action: HTML
   action.addEventListener("contextmenu", noMenu);
 
   const release = () => {
-    finger = null;
-    setDir(null);
+    letGo();
     bombQueued = false;
     actionQueued = false;
     bomb.classList.remove("is-pressed");

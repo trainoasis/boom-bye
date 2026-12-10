@@ -20,6 +20,9 @@ export const ACTION_KEYS = ["KeyE"];
 // A finger this close to the middle of the phone's d-pad (as a share of its width) means
 // "stand still".
 export const DEAD_ZONE = 0.12;
+// How far the stick's knob can move from the middle, as a share of the pad's width. With the
+// knob at 42% of the width (style.css), 0.29 stops it at the pad's edge.
+export const STICK_TRAVEL = 0.29;
 
 // --- Game loop
 
