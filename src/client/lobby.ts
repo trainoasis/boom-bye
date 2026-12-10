@@ -30,7 +30,7 @@ export const lobbyStatus = (lobby: LobbyMessage, viewer: LobbyViewer): string =>
   }
   if (lobby.seats.length < MIN_PLAYERS) {
     return screen
-      ? "Waiting for players. Open the phone link on at least two phones."
+      ? "Waiting for players. At least two need to join, on phones or computers."
       : "Waiting for at least one more player. Send them the link.";
   }
   const bots = botsJoining(lobby);
