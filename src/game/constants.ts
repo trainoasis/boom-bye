@@ -62,8 +62,19 @@ export const ITEM_CHANCE = 0.3;
 // How the hidden items are split between the kinds. The shares add up to 1.
 export const ITEM_SHARES = { bomb: 0.4, fire: 0.4, speed: 0.2 } as const;
 
-// Bots keep this many ticks between themselves and a blast.
-export const BOT_SAFETY_TICKS = 4;
+// Bots take these levels in turn: the first bot is good, the second medium, the third weak,
+// the fourth good again, and so on. A bot makes a new decision once every `reactionTicks`
+// ticks and keeps doing the same thing in between. It keeps `safetyTicks` between itself
+// and a blast.
+export interface BotLevel {
+  reactionTicks: number;
+  safetyTicks: number;
+}
+export const BOT_LEVELS: readonly BotLevel[] = [
+  { reactionTicks: 1, safetyTicks: 4 },
+  { reactionTicks: 4, safetyTicks: 1 },
+  { reactionTicks: 6, safetyTicks: 0 },
+];
 // Bots watch for the closing arena this far ahead.
 export const BOT_CLOSING_LOOKAHEAD_TICKS = BOMB_FUSE_TICKS;
 // Bots walk to an item only if it is at most this many tiles away.

@@ -1,5 +1,6 @@
 import { botInput } from "./bot.ts";
 import {
+  BOT_LEVELS,
   COUNTDOWN_TICKS,
   ROUND_RESULTS_TICKS,
   ROUNDS_PER_MATCH,
@@ -97,8 +98,11 @@ export const stepMatch = (m: MatchState, humanInputs: ReadonlyArray<PlayerInput 
       if (--m.phaseTicksLeft <= 0) m.phase = "playing";
       return;
     case "playing": {
+      let botsSoFar = 0;
       const inputs = m.players.map((p) =>
-        p.isBot ? botInput(m.round, m.round.players[p.id]) : humanInputs[p.id],
+        p.isBot
+          ? botInput(m.round, m.round.players[p.id], BOT_LEVELS[botsSoFar++ % BOT_LEVELS.length])
+          : humanInputs[p.id],
       );
       stepRound(m.round, inputs);
       if (m.round.over) finishRound(m);

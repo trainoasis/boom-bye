@@ -103,7 +103,7 @@ describe("kick", () => {
   it("is left on the floor by bots", () => {
     const s = kicker("#.....#");
     s.players[0].special = null;
-    s.bots[0] = { goal: null, dirOrder: ["up", "down", "left", "right"] };
+    s.bots[0] = { goal: null, dirOrder: ["up", "down", "left", "right"], lastDir: null, thinkIn: 0 };
     s.items[tileIndex(s, 2, 1)] = "kick";
     for (let i = 0; i < 15; i++) stepRound(s, [{ dir: "right", bomb: false, action: false }]);
     expect(s.players[0].special).toBeNull();

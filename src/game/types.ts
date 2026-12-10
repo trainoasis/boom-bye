@@ -67,6 +67,9 @@ export interface BotMemory {
   // Fixed per bot so searches break ties the same way every tick and the bot doesn't flip
   // between two equally good targets.
   dirOrder: Dir[];
+  // Slower bots repeat their last direction until they think again.
+  lastDir: Dir | null;
+  thinkIn: number;
 }
 
 // Grids are flat arrays indexed by y * width + x.

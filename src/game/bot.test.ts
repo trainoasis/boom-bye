@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { botInput } from "./bot.ts";
-import { closingStartTicks, TICK_RATE } from "./constants.ts";
+import { BOT_LEVELS, closingStartTicks, TICK_RATE } from "./constants.ts";
 import { createRound, stepRound } from "./round.ts";
 import { roundFromAscii } from "./testMap.ts";
 import { Tile } from "./types.ts";
@@ -27,6 +27,21 @@ describe("botInput", () => {
     const s = runBots(seed, 4, 6);
     expect(s.players.filter((p) => p.alive).length).toBeGreaterThanOrEqual(3);
     expect(s.tiles.filter((t) => t === Tile.Block).length).toBeLessThan(blocksAtStart);
+  });
+
+  it("lives longer at a better level", () => {
+    const lifeSeconds = BOT_LEVELS.map(() => 0);
+    for (let seed = 1; seed <= 30; seed++) {
+      const s = createRound(3, seed * 7919);
+      const level = (id: number) => (id + seed) % BOT_LEVELS.length;
+      let tick = 0;
+      for (; tick < 240 * TICK_RATE && !s.over; tick++) {
+        stepRound(s, s.players.map((p) => botInput(s, p, BOT_LEVELS[level(p.id)])));
+      }
+      for (const p of s.players) lifeSeconds[level(p.id)] += (p.deathTick ?? tick) / TICK_RATE;
+    }
+    expect(lifeSeconds[0]).toBeGreaterThan(lifeSeconds[1]);
+    expect(lifeSeconds[1]).toBeGreaterThan(lifeSeconds[2]);
   });
 
   it("stays out of the closing arena's way until it runs out of room", () => {

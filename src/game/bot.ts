@@ -6,8 +6,9 @@ import {
   BOT_CLOSING_LOOKAHEAD_TICKS,
   BOT_ENEMY_VALUE,
   BOT_ITEM_SEARCH_STEPS,
-  BOT_SAFETY_TICKS,
+  BOT_LEVELS,
   FLAME_TICKS,
+  type BotLevel,
 } from "./constants.ts";
 import { blastCells, bombAt, cellPoint, playerCell, tileIndex } from "./grid.ts";
 import { canEnter, isAligned, speedPerTick } from "./movement.ts";
@@ -82,6 +83,7 @@ const explore = (
   start: number,
   danger: number[],
   safeOnly: boolean,
+  safety: number,
 ): Reach => {
   const ticksPerTile = 1 / speedPerTick(me);
   const dist = new Array<number>(s.width * s.height).fill(-1);
@@ -102,7 +104,7 @@ const explore = (
       if (s.flames[next] > enter) continue;
       const boom = danger[next];
       if (safeOnly && boom !== Infinity) continue;
-      if (boom <= leave + BOT_SAFETY_TICKS && boom + FLAME_TICKS >= enter - BOT_SAFETY_TICKS) continue;
+      if (boom <= leave + safety && boom + FLAME_TICKS >= enter - safety) continue;
       dist[next] = dist[cell] + 1;
       firstStep[next] = cell === start ? next : firstStep[cell];
       order.push(next);
@@ -125,10 +127,10 @@ const bombValue = (s: RoundState, me: RoundPlayer, cell: number, danger: number[
   return value;
 };
 
-const canEscapeFrom = (s: RoundState, me: RoundPlayer, dirs: Dir[], cell: number) => {
+const canEscapeFrom = (s: RoundState, me: RoundPlayer, dirs: Dir[], cell: number, safety: number) => {
   const { x, y } = cellPoint(s, cell);
   const danger = dangerMap(s, { x, y, range: me.range, at: BOMB_FUSE_TICKS });
-  return explore(s, me, dirs, cell, danger, false).order.some((c) => danger[c] === Infinity);
+  return explore(s, me, dirs, cell, danger, false, safety).order.some((c) => danger[c] === Infinity);
 };
 
 const dirBetween = (s: RoundState, from: number, to: number): Dir | null => {
@@ -150,15 +152,31 @@ const towardCentre = (me: RoundPlayer): Dir | null => {
 const stepToward = (s: RoundState, me: RoundPlayer, start: number, reach: Reach, goal: number) =>
   goal === start ? towardCentre(me) : dirBetween(s, start, reach.firstStep[goal]);
 
-export const botInput = (s: RoundState, me: RoundPlayer): PlayerInput => {
+export const botInput = (s: RoundState, me: RoundPlayer, level: BotLevel = BOT_LEVELS[0]): PlayerInput => {
   if (!me.alive) return IDLE;
-  const memory: BotMemory = (s.bots[me.id] ??= { goal: null, dirOrder: shuffled(DIRS, s.rng) });
+  const memory: BotMemory = (s.bots[me.id] ??= {
+    goal: null,
+    dirOrder: shuffled(DIRS, s.rng),
+    lastDir: null,
+    thinkIn: 0,
+  });
+  if (memory.thinkIn > 0) {
+    memory.thinkIn--;
+    return { dir: memory.lastDir, bomb: false, action: false };
+  }
+  const input = decide(s, me, memory, level.safetyTicks);
+  memory.lastDir = input.dir;
+  memory.thinkIn = level.reactionTicks - 1;
+  return input;
+};
+
+const decide = (s: RoundState, me: RoundPlayer, memory: BotMemory, safety: number): PlayerInput => {
   const dirs = memory.dirOrder;
   const start = playerCell(s, me);
   const danger = dangerMap(s);
 
   if (danger[start] !== Infinity || s.flames[start] > 0) {
-    const reach = explore(s, me, dirs, start, danger, false);
+    const reach = explore(s, me, dirs, start, danger, false, safety);
     const isRefuge = (c: number) => reach.dist[c] !== -1 && danger[c] === Infinity;
     if (memory.goal === null || !isRefuge(memory.goal)) {
       memory.goal = reach.order.find(isRefuge) ?? null;
@@ -173,14 +191,14 @@ export const botInput = (s: RoundState, me: RoundPlayer): PlayerInput => {
   const { x, y } = cellPoint(s, start);
   const hasBomb = activeBombs(s, me.id) < me.maxBombs;
   const isBombSpot = (cell: number) =>
-    hasBomb && bombValue(s, me, cell, danger) > 0 && canEscapeFrom(s, me, dirs, cell);
+    hasBomb && bombValue(s, me, cell, danger) > 0 && canEscapeFrom(s, me, dirs, cell, safety);
 
   if (hasBomb && !bombAt(s, x, y) && isBombSpot(start)) {
     memory.goal = null;
     return { dir: null, bomb: true, action: false };
   }
 
-  const reach = explore(s, me, dirs, start, danger, true);
+  const reach = explore(s, me, dirs, start, danger, true, safety);
   const reachable = (cell: number) => reach.dist[cell] !== -1;
   // Bots can't use specials, so they leave them for the players.
   const isItem = (cell: number) => {
